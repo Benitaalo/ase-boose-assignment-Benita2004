@@ -1,4 +1,5 @@
 ﻿using BOOSE; // import BOOSE namespace
+using System.Diagnostics;// import System.Diagnostics namespace
 using System; // import System namespace
 using System.Collections.Generic;//import System.Collections.Generic namespace
 using System.Linq;//import System.Linq namespace
@@ -33,6 +34,9 @@ namespace BariduleBOOSEapp // define namespace
 
         public void Circle(int radius, bool filled) // draw circle method
         {
+
+            Debug.WriteLine($"Circle called - Radius: {radius}, Filled: {filled}"); // debug output
+
             if (filled)
             {
                 SolidBrush brush = new SolidBrush(Color.Purple); // brush with purple color
@@ -52,6 +56,8 @@ namespace BariduleBOOSEapp // define namespace
 
         public void DrawTo(int x, int y)
         {
+            Debug.WriteLine($"DrawTo called - From ({Xpos}, {Ypos}) to ({x
+                }, {y})"); // debug output
             g.DrawLine(pen, Xpos, Ypos, x, y);
             Xpos = x;
             Ypos = y;
@@ -64,6 +70,8 @@ namespace BariduleBOOSEapp // define namespace
 
         public void MoveTo(int x, int y) // move pen to position
         {
+            Debug.WriteLine($"MoveTo called - New position: ({x}, {y})"); // debug output)
+
             Xpos = x;
             Ypos = y;
                       
@@ -72,6 +80,8 @@ namespace BariduleBOOSEapp // define namespace
 
         public void Rect(int width, int height, bool filled) // draw rectangle method
         {
+            Debug.WriteLine($"Rect called - Width: {width}, Height: {height}, Filled: {filled}"); // debug output
+
             if (filled)
             {
                 SolidBrush brush = new SolidBrush(pen.Color); // brush with pen color
@@ -105,6 +115,8 @@ namespace BariduleBOOSEapp // define namespace
 
         public void Tri(int width, int height, bool filled) // draw triangle method
         {
+            Debug.WriteLine($"Tri called - Width: {width}, Height: {height}, Filled: {filled}"); // debug output
+
             Point[] points =
                 { new Point(Xpos, Ypos + height), // bottom-left point
                   new Point(Xpos + (width / 2), Ypos),// top point
@@ -133,6 +145,8 @@ namespace BariduleBOOSEapp // define namespace
 
         public void WriteText(string text) // write text method
         {
+            Debug.WriteLine($"WriteText called - Text: {text}"); // debug output
+
             using (Font font = new Font("Arial", 12)) // font with Arial type and size 12
             {
                 using (SolidBrush brush = new SolidBrush(pen.Color)) // brush with pen color
@@ -144,7 +158,9 @@ namespace BariduleBOOSEapp // define namespace
 
         public void ClearCanvas()
         {
-          g.Clear(Color.White); // wipes previous drawings by filling with white
+            Debug.WriteLine("ClearCanvas called"); // debug output
+
+            g.Clear(Color.White); // wipes previous drawings by filling with white
 
             Xpos = 100; // reset pen position
             Ypos = 100; // reset pen position

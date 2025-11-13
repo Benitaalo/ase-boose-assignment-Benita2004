@@ -26,6 +26,7 @@ namespace BariduleBOOSEapp // define namespace
         Button runButton;
         Button clearButton;
         Button aboutButton;
+        TextBox debugBox;
 
         public Form1()
         {
@@ -84,6 +85,18 @@ namespace BariduleBOOSEapp // define namespace
             aboutButton.Click += AboutButton_Click; // add click event handler
             this.Controls.Add(aboutButton); // add button to the form
 
+            //a textbox to show debug messages inside the program
+            debugBox = new TextBox();
+            debugBox.Multiline = true;
+            debugBox.Size = new Size(250, 200); // set size of textbox
+            debugBox.Left = 10; // position textbox on the form
+            debugBox.Top = aboutButton.Bottom + 10; // position textbox below the buttons
+            debugBox.ScrollBars = ScrollBars.Vertical; // enable vertical scrollbar
+            debugBox.Font = new Font("Consolas", 9); // set font to Consolas for better readability
+            debugBox.ReadOnly = true; // make textbox read-only
+
+            this.Controls.Add(debugBox); // add textbox to the form
+
 
 
             // this sets up the form properties
@@ -98,14 +111,21 @@ namespace BariduleBOOSEapp // define namespace
         // about button (shows about information)
         private void AboutButton_Click(object? sender, EventArgs e)
         {
+            string info = AboutBOOSE.about();
+            DebugLog("About information displayed.");
             MessageBox.Show(AboutBOOSE.about(), "About Baridule BOOSE");
         }
 
         // clear button (clears canvas and textbox)
         private void ClearButton_Click(object? sender, EventArgs e)
         {
-            canvas.ClearCanvas();
+            canvas.ClearCanvas();          
             commandBox.Text = "";
+
+            Program = new StoredProgram(canvas); // reset stored program with the canvas
+            Parser = new Parser(Factory, Program); // reset parser with factory and program
+
+            DebugLog("Canvas and command box cleared.");
             this.Invalidate(); // refresh the form to show cleared canvas
 
         }
@@ -115,15 +135,19 @@ namespace BariduleBOOSEapp // define namespace
         {
             try
             {
-                //wipes old programs so it doesn't keep adding to previous drawings
-                Program.Clear();
+                DebugLog("Running commands...");
 
-                //enable reading and running commands from the textbox
-                Parser.ParseProgram(commandBox.Text);
-                Program.Run();
+                Program.Clear(); // clear previous program
+                DebugLog("Previous program cleared.");
+
+                DebugLog("Parsing commands...");
+                Parser.ParseProgram(commandBox.Text); // parse commands from textbox
+
+                DebugLog("Running program");
+                Program.Run(); // run the parsed program
 
 
-                
+                DebugLog("Program executed successfully.");
 
                 this.Invalidate(); // refresh the form to show new drawings
             }
@@ -136,6 +160,21 @@ namespace BariduleBOOSEapp // define namespace
 
         }
             
+        public void DebugMessage(string message)
+        {
+            debugBox.AppendText(message + Environment.NewLine);
+        }
+
+        private void DebugLogToBox(string message)
+        {
+            debugBox.AppendText(message + Environment.NewLine);
+        }
+
+        private void DebugLog(string message)
+            {
+            Debug.WriteLine(message); // log to debug output window
+            DebugLogToBox(message); // log to debug textbox in the form
+        }
 
         private void Form1_Paint(object sender, PaintEventArgs e)
         {
