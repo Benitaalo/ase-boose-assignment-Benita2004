@@ -43,9 +43,6 @@ namespace BariduleBOOSEapp
             Parser = new Parser(Factory, Program); 
 
 
-            // a visible marker so we know its drawing
-            canvas.Circle(200, false); 
-
             // creates textbox which enables me type commands
             commandBox = new TextBox();
             commandBox.Multiline = true;
@@ -53,7 +50,7 @@ namespace BariduleBOOSEapp
             commandBox.Left = 10; 
             commandBox.Top = 10; 
             commandBox.ScrollBars = ScrollBars.Vertical; 
-            commandBox.Font = new Font("Consolas", 10); 
+            commandBox.Font = new Font("Arial", 10); 
                                                        
 
             // this ensures there is no default commands so the form starts blank
@@ -94,7 +91,7 @@ namespace BariduleBOOSEapp
             debugBox.Left = 10; 
             debugBox.Top = aboutButton.Bottom + 10; 
             debugBox.ScrollBars = ScrollBars.Vertical; 
-            debugBox.Font = new Font("Consolas", 9); 
+            debugBox.Font = new Font("Arial", 9); 
             debugBox.ReadOnly = true; 
 
             this.Controls.Add(debugBox); 

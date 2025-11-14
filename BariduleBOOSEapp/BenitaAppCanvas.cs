@@ -49,7 +49,7 @@ namespace BariduleBOOSEapp
 
             Debug.WriteLine($"Circle called - Radius: {radius}, Filled: {filled}"); // debug output
 
-            var rect = new Rectangle(Xpos, Ypos, radius *2, radius *2); 
+            var rect = new Rectangle (Xpos, Ypos, radius *2, radius *2); 
 
             if (filled)
             {
@@ -72,7 +72,7 @@ namespace BariduleBOOSEapp
         //draw a line from current pen position to (x,y)
         public void DrawTo(int x, int y)
         {
-            Debug.WriteLine($"DrawTo called - From ({Xpos}, {Ypos}) to ({x}, {y})"); 
+            Debug.WriteLine($"DrawTo called - From ({Xpos}, {Ypos}) to ({x}, {y})");
 
             g.DrawLine(pen, Xpos, Ypos, x, y);
             Xpos = x;
@@ -206,8 +206,8 @@ namespace BariduleBOOSEapp
 
             g.Clear(Color.White); 
 
-            Xpos = 100; 
-            Ypos = 100; 
+            Xpos = 0; 
+            Ypos = 0; 
         }
     }
 }
