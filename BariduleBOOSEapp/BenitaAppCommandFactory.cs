@@ -13,22 +13,23 @@ namespace BariduleBOOSEapp
         {
 
             // i made the command lowecase so that it helps me eliminate case sensitivity issues
-            commandType = commandType.ToLower();
+            if (commandType == null) throw new ArgumentNullException(nameof(commandType));
+            commandType = commandType.Trim().ToLowerInvariant();
 
-            // i am checking the command typen ad returning the relevant command object
-            
 
-            // the normal BOOSE commands i still want to allow
+
+            // i am just checking the command name and returning the right object
+            // the default BOOSE commands i still want to allow
             if (commandType == ("moveto"))
                 return new MoveTo();
 
             if (commandType == "drawto")
                 return new DrawTo();
 
+
             //my custom commands
             if (commandType == "tri")
-                return new TriCommand();
-            
+                return new TriCommand();           
 
             if (commandType == "circle") 
                 return new Circle();

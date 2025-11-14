@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWindowsForms>true</UseWindowsForms>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<!-- MSTest packages -->
+	<ItemGroup>
+		<PackageReference Include="MSTest.TestAdapter" Version="3.6.4" />
+		<PackageReference Include="MSTest.TestFramework" Version="3.6.4" />
+	</ItemGroup>
+
+	<!-- Reference to your main application project -->
+	<ItemGroup>
+		<ProjectReference Include="..\BariduleBOOSEapp\BariduleBOOSEapp.csproj" />
+	</ItemGroup>
+
+	<!-- Reference to BOOSE.dll -->
+	<ItemGroup>
+		<Reference Include="BOOSE">
+			<HintPath>..\..\..\Downloads\BOOSE.dll</HintPath>
+		</Reference>
+	</ItemGroup>
+
+</Project>

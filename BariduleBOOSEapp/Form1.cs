@@ -8,11 +8,11 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-using BOOSE; // this gives access to the BOOSE commands and interfaces
+using BOOSE; 
 using System.Diagnostics;
 using System.Linq.Expressions; 
 
-namespace BariduleBOOSEapp // define namespace
+namespace BariduleBOOSEapp 
 {
     public partial class Form1 : Form  // partial class Form1 inherits from Form
     {
@@ -20,8 +20,9 @@ namespace BariduleBOOSEapp // define namespace
         BenitaAppCanvas canvas;
         CommandFactory Factory; 
         StoredProgram Program; 
-        IParser Parser; 
+        IParser Parser;
 
+        // UI components
         TextBox commandBox;
         Button runButton;
         Button clearButton;
@@ -33,78 +34,79 @@ namespace BariduleBOOSEapp // define namespace
             InitializeComponent();
 
             //writes BOOSE about information to debug output window
-            Debug.WriteLine(AboutBOOSE.about()); 
+            Debug.WriteLine(AboutBOOSE.about());
 
-            // this creates the custom canvas for drawing
-            canvas = new BenitaAppCanvas(800, 450); 
+            //canvas and BOOSE setup
+            canvas = new BenitaAppCanvas(800, 450);         
+            Factory = new BenitaAppCommandFactory(); 
+            Program = new StoredProgram(canvas); 
+            Parser = new Parser(Factory, Program); 
 
-            // Setup BOOSE components
-            canvas.Circle(200, false); // draw a big circle on the canvas for reference
-            Factory = new BenitaAppCommandFactory(); // create command factory
-            Program = new StoredProgram(canvas); // create stored program with the canvas
-            Parser = new Parser(Factory, Program); // create parser with factory and program
+
+            // a visible marker so we know its drawing
+            canvas.Circle(200, false); 
 
             // creates textbox which enables me type commands
             commandBox = new TextBox();
             commandBox.Multiline = true;
-            commandBox.Size = new Size(250, 250); // set size of textbox
-            commandBox.Left = 10; // position textbox on the form
-            commandBox.Top = 10; // position textbox on the form
-            commandBox.ScrollBars = ScrollBars.Vertical; // enable vertical scrollbar
-            commandBox.Font = new Font("Consolas", 10); // set font to Consolas for better readability
-                                                        // commandBox.Text = "moveto 100,100\ncircle 100\nmoveto 130,70\ncircle 50"; // default commands
+            commandBox.Size = new Size(250, 250); 
+            commandBox.Left = 10; 
+            commandBox.Top = 10; 
+            commandBox.ScrollBars = ScrollBars.Vertical; 
+            commandBox.Font = new Font("Consolas", 10); 
+                                                       
 
             // this ensures there is no default commands so the form starts blank
             commandBox.Text = "";
-            this.Controls.Add(commandBox); // add textbox to the form
+            this.Controls.Add(commandBox);
 
-            // this button allows me to run commands from the textbox
+            // run button to execute commands
             runButton = new Button();
             runButton.Text = "Run";
-            runButton.Size = new Size(80, 30); // set size of button
-            runButton.Left = 10; // position button on the form
-            runButton.Top = commandBox.Bottom + 10; // position button below the textbox
-            runButton.Click += RunButton_Click; // add click event handler
-            this.Controls.Add(runButton); // add button to the form
+            runButton.Size = new Size(80, 30); 
+            runButton.Left = 10; 
+            runButton.Top = commandBox.Bottom + 10; 
+            runButton.Click += RunButton_Click; 
+            this.Controls.Add(runButton);
 
-            // this button allows me to clear the canvas and textbox
+            // clear button to clear canvas and textbox
             clearButton = new Button();
             clearButton.Text = "Clear";
-            clearButton.Size = new Size(80, 30); // set size of button
-            clearButton.Left = runButton.Right + 10; // position button next to run button
-            clearButton.Top = commandBox.Bottom + 10; // position button below the textbox
-            clearButton.Click += ClearButton_Click; // add click event handler
-            this.Controls.Add(clearButton); // add button to the form
+            clearButton.Size = new Size(80, 30); 
+            clearButton.Left = runButton.Right + 10; 
+            clearButton.Top = commandBox.Bottom + 10; 
+            clearButton.Click += ClearButton_Click; 
+            this.Controls.Add(clearButton);
 
-            // this button shows about information
+            //about button to show about information
             aboutButton = new Button();
             aboutButton.Text = "About";
-            aboutButton.Size = new Size(80, 30); // set size of button
-            aboutButton.Left = clearButton.Right + 10; // position button next to clear button
-            aboutButton.Top = commandBox.Bottom + 10; // position button below the textbox
-            aboutButton.Click += AboutButton_Click; // add click event handler
-            this.Controls.Add(aboutButton); // add button to the form
+            aboutButton.Size = new Size(80, 30); 
+            aboutButton.Left = clearButton.Right + 10; 
+            aboutButton.Top = commandBox.Bottom + 10; 
+            aboutButton.Click += AboutButton_Click; 
+            this.Controls.Add(aboutButton);
 
-            //a textbox to show debug messages inside the program
+            //debug textbox to show debug messages
             debugBox = new TextBox();
             debugBox.Multiline = true;
-            debugBox.Size = new Size(250, 200); // set size of textbox
-            debugBox.Left = 10; // position textbox on the form
-            debugBox.Top = aboutButton.Bottom + 10; // position textbox below the buttons
-            debugBox.ScrollBars = ScrollBars.Vertical; // enable vertical scrollbar
-            debugBox.Font = new Font("Consolas", 9); // set font to Consolas for better readability
-            debugBox.ReadOnly = true; // make textbox read-only
+            debugBox.Size = new Size(250, 200); 
+            debugBox.Left = 10; 
+            debugBox.Top = aboutButton.Bottom + 10; 
+            debugBox.ScrollBars = ScrollBars.Vertical; 
+            debugBox.Font = new Font("Consolas", 9); 
+            debugBox.ReadOnly = true; 
 
-            this.Controls.Add(debugBox); // add textbox to the form
+            this.Controls.Add(debugBox); 
 
 
 
-            // this sets up the form properties
+            // form properties
             this.Text = "Baridule BOOSE App - Benita's Canvas";
-            this.BackColor = Color.LightBlue; // set form background color to light blue
-            this.ClientSize = new Size(900, 550); // set form size
+            this.BackColor = Color.LightBlue; 
+            this.ClientSize = new Size(900, 550); 
 
-            this.Paint += Form1_Paint; // add paint event handler to draw on the form   
+            this.Paint += Form1_Paint;   
 
         }
 
@@ -122,34 +124,34 @@ namespace BariduleBOOSEapp // define namespace
             canvas.ClearCanvas();          
             commandBox.Text = "";
 
-            Program = new StoredProgram(canvas); // reset stored program with the canvas
-            Parser = new Parser(Factory, Program); // reset parser with factory and program
+            Program = new StoredProgram(canvas); 
+            Parser = new Parser(Factory, Program); 
 
             DebugLog("Canvas and command box cleared.");
-            this.Invalidate(); // refresh the form to show cleared canvas
+            this.Invalidate(); 
 
         }
 
-        
+        // run button (parses and runs commands)
         private void RunButton_Click(object? sender, EventArgs e) // this is the event handler for button click
         {
             try
             {
                 DebugLog("Running commands...");
 
-                Program.Clear(); // clear previous program
+                Program.Clear(); 
                 DebugLog("Previous program cleared.");
 
                 DebugLog("Parsing commands...");
-                Parser.ParseProgram(commandBox.Text); // parse commands from textbox
+                Parser.ParseProgram(commandBox.Text); 
 
                 DebugLog("Running program");
-                Program.Run(); // run the parsed program
+                Program.Run(); 
 
 
                 DebugLog("Program executed successfully.");
 
-                this.Invalidate(); // refresh the form to show new drawings
+                this.Invalidate(); 
             }
 
             catch (Exception ex)
@@ -159,7 +161,8 @@ namespace BariduleBOOSEapp // define namespace
             }
 
         }
-            
+
+        // method to append debug messages to the debug textbox
         public void DebugMessage(string message)
         {
             debugBox.AppendText(message + Environment.NewLine);
@@ -170,18 +173,23 @@ namespace BariduleBOOSEapp // define namespace
             debugBox.AppendText(message + Environment.NewLine);
         }
 
+
+        // logs debug messages to both output window and debug textbox
         private void DebugLog(string message)
             {
-            Debug.WriteLine(message); // log to debug output window
-            DebugLogToBox(message); // log to debug textbox in the form
+            Debug.WriteLine(message); 
+            DebugLogToBox(message); 
         }
 
+       
+
+        // paint event handler to draw the canvas bitmap on the form
         private void Form1_Paint(object sender, PaintEventArgs e)
         {
-            Graphics g = e.Graphics; // gets graphics object to draw on the form
-            Bitmap bitmap = (Bitmap)canvas.getBitmap(); // get the bitmap from the canvas
+            Graphics g = e.Graphics; 
+            Bitmap bitmap = (Bitmap)canvas.getBitmap(); 
 
-            g.DrawImage(bitmap, 280, 10); // draw the bitmap on the form
+            g.DrawImage(bitmap, 280, 10); 
 
 
         }
