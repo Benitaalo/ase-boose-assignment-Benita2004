@@ -21,8 +21,8 @@ namespace BariduleBOOSEapp // define namespace
         {
             CanvasBitmap = new Bitmap(800, 600); // create bitmap of form size
             g = Graphics.FromImage(CanvasBitmap); // create graphics object from bitmap
-            Xpos = 100; // initial pen position
-            Ypos = 100; // initial pen position
+            Xpos = 0; // initial pen position
+            Ypos = 0; // initial pen position
             pen = new Pen(Color.Purple, 2); // pen with purple color and 2 pixel width
             Pen = pen;
             g.Clear(Color.White); // filled background with white so it's visible
@@ -98,8 +98,8 @@ namespace BariduleBOOSEapp // define namespace
 
         public void Reset() // reset pen position
         {
-            Xpos = 100;
-            Ypos = 100;
+            Xpos = 0;
+            Ypos = 0;
 
         }
 
