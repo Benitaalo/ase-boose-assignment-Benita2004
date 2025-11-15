@@ -47,21 +47,11 @@ namespace BariduleBOOSEapp
         public void Circle(int radius, bool filled) 
         {
 
-            Debug.WriteLine($"Circle called - Radius: {radius}, Filled: {filled}"); // debug output
+            Debug.WriteLine($"Circle called - Radius: {radius}, (outline)"); // debug output
 
-            var rect = new Rectangle (Xpos, Ypos, radius *2, radius *2); 
+            var rect = new Rectangle (Xpos, Ypos, radius *2, radius *2);
+            g.DrawEllipse(pen, rect);
 
-            if (filled)
-            {
-                using (var brush = new SolidBrush(pen.Color)) 
-                {
-                    g.FillEllipse(brush, rect); 
-                }
-            }
-            else
-            {
-                g.DrawEllipse(pen, rect); 
-            }
         }
 
         public void Clear()
@@ -104,19 +94,11 @@ namespace BariduleBOOSEapp
 
             var rect = new Rectangle(Xpos, Ypos, width, height);
 
-            if (filled)
-            {
-                using (var brush = new SolidBrush(pen.Color)) 
-                {
-                    g.FillRectangle(brush, rect); 
-                }
-            }
-            else
-            {
+            
                 g.DrawRectangle(pen, rect);
             }
 
-        }
+        
 
         // reset pen position
         public void Reset() 
@@ -155,7 +137,7 @@ namespace BariduleBOOSEapp
         // draw triangle method
         public void Tri(int width, int height, bool filled) 
         {
-            Debug.WriteLine($"Tri called - Width: {width}, Height: {height}, Filled: {filled}"); // debug output
+            Debug.WriteLine($"Tri called - Width: {width}, Height: {height}, (outline)"); // debug output
 
             Point[] points =
                 { new Point(Xpos, Ypos + height), // bottom-left point
@@ -163,20 +145,10 @@ namespace BariduleBOOSEapp
                   new Point(Xpos + width, Ypos + height)// bottom-right point
                 };
 
-            if (filled)
-            {
-                using (SolidBrush brush = new SolidBrush(pen.Color)) 
-                {
-                    g.FillPolygon(brush, points); 
-
-                }
-
-            }
-            else
-            {
+            
                 g.DrawPolygon(pen, points); 
             }
-        }
+        
 
         // overloaded triangle method without filled parameter
         public void Tri(int width, int height)

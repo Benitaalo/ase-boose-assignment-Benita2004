@@ -136,9 +136,6 @@ namespace BariduleBOOSEapp
             {
                 DebugLog("Running commands...");
 
-                Program.Clear(); 
-                DebugLog("Previous program cleared.");
-
                 DebugLog("Parsing commands...");
                 Parser.ParseProgram(commandBox.Text); 
 
@@ -146,7 +143,7 @@ namespace BariduleBOOSEapp
                 Program.Run(); 
 
 
-                DebugLog("Program executed successfully.");
+                DebugLog("Program has executed successfully.");
 
                 this.Invalidate(); 
             }

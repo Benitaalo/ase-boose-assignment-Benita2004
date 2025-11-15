@@ -12,7 +12,7 @@ namespace BariduleBOOSEapp
         public override ICommand MakeCommand(string commandType)
         {
 
-            // i made the command lowecase so that it helps me eliminate case sensitivity issues
+            // i made the command lowercase so that it helps me eliminate case sensitivity issues
             if (commandType == null) throw new ArgumentNullException(nameof(commandType));
             commandType = commandType.Trim().ToLowerInvariant();
 

@@ -20,7 +20,7 @@ namespace BariduleBOOSEapp
             int height = Paramsint[1];
 
             //draw the triangle using my custom canvas method
-            ((BenitaAppCanvas)Canvas).Tri(width, height, false);
+            ((BenitaAppCanvas)Canvas).Tri(width, height);
         }
     }
 }
