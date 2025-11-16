@@ -21,7 +21,7 @@ namespace BariduleBOOSEapp
             // i am just checking the command name and returning the right object
             // the default BOOSE commands i still want to allow
             if (commandType == ("moveto"))
-                return new MoveTo();
+                return new MoveTounrestricted();
 
             if (commandType == "drawto")
                 return new DrawTo();
@@ -29,16 +29,19 @@ namespace BariduleBOOSEapp
 
             //my custom commands
             if (commandType == "tri")
-                return new TriCommand();           
-
+                return new Triunrestricted();  
+            
             if (commandType == "circle") 
-                return new Circle();
+                return new Circleunrestricted();
 
             if (commandType == "rect")
-                return new Rect();
+                return new Rectunrestricted();
 
             if (commandType == "write")
                 return new Write();
+
+            if (commandType == "pen")
+                return new SetPenColourCommand();
 
             //if it's still not recognised, fall back to BOOSE default handling
             return base.MakeCommand(commandType);

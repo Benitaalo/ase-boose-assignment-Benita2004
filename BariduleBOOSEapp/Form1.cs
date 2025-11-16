@@ -37,7 +37,7 @@ namespace BariduleBOOSEapp
             Debug.WriteLine(AboutBOOSE.about());
 
             //canvas and BOOSE setup
-            canvas = new BenitaAppCanvas(800, 450);         
+            canvas = new BenitaAppCanvas(1100, 750);         
             Factory = new BenitaAppCommandFactory(); 
             Program = new StoredProgram(canvas); 
             Parser = new Parser(Factory, Program); 
@@ -93,8 +93,9 @@ namespace BariduleBOOSEapp
             debugBox.ScrollBars = ScrollBars.Vertical; 
             debugBox.Font = new Font("Arial", 9); 
             debugBox.ReadOnly = true; 
-
             this.Controls.Add(debugBox); 
+
+
 
 
 
@@ -129,6 +130,10 @@ namespace BariduleBOOSEapp
 
         }
 
+
+       
+        
+
         // run button (parses and runs commands)
         private void RunButton_Click(object? sender, EventArgs e) // this is the event handler for button click
         {
@@ -162,6 +167,7 @@ namespace BariduleBOOSEapp
             debugBox.AppendText(message + Environment.NewLine);
         }
 
+        // method to log debug messages to the debug textbox
         private void DebugLogToBox(string message)
         {
             debugBox.AppendText(message + Environment.NewLine);
