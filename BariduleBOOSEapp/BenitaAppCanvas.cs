@@ -11,39 +11,56 @@ namespace BariduleBOOSEapp
 {
     public class BenitaAppCanvas : ICanvas 
     {
-        // bitmap all drawings is done on
+        /// <summary>
+        /// bitmap everything is drawn on
+        /// </summary>
+
         Bitmap CanvasBitmap;
 
-        // graphics object for drawing
+        /// <summary>
+        /// graphics object for drawing
+        /// </summary>
+
         Graphics g;
 
-        // pen position variables
+        /// <summary>
+        /// pen position variables
+        /// </summary>
         private int xPos, yPos; 
         Pen pen;
 
-        // This creates a new canvas with given pixel size
+        /// <summary>
+        /// This creates a new canvas of giveb pixel size whitch starts with pen at (0,0),chosen pen color is purple and white background
+        /// </summary>
+        /// <param name="xsize">pixels from the left</param>
+        /// <param name="ysize">pixels from the top</param>
         public BenitaAppCanvas(int xsize, int ysize)
         {
             CanvasBitmap = new Bitmap(xsize, ysize); 
             g = Graphics.FromImage(CanvasBitmap);
 
-            // start position plus default pen settings
+            
             Xpos = 0; 
             Ypos = 0; 
             pen = new Pen(Color.Purple, 2);
             Pen = pen;
 
-            //white background so drawings are visible
             g.Clear(Color.White); 
         }
 
+        /// <summary>
+        ///  Current pen X and Y position coordinates
+        /// </summary>
 
-        // Current pen X and Y position coordinates
         public int Xpos { get => xPos; set => xPos = value; } 
         public int Ypos { get => yPos; set => yPos = value; }
 
-        //expose pen object
-        public Pen Pen { get; private set; } 
+        //expose pen object used for drawing
+        public Pen Pen { get; private set; }
+
+        /// <summary>
+        /// This is the property to get or set pen colour using RGB array
+        /// </summary>
 
         public object PenColour 
         { 
@@ -62,7 +79,11 @@ namespace BariduleBOOSEapp
 
         }
 
-        //This method draws a circle that accepts radius
+        /// <summary>
+        /// This method draws a circle that accepts radius(filled is required by ICanvas but ignored for now)
+        /// </summary>
+        /// <param name="radius">radius of the circle</param>
+        /// <param name="filled"></param>
         public void Circle(int radius, bool filled) 
         {
 
@@ -73,7 +94,13 @@ namespace BariduleBOOSEapp
 
         }
 
-        //This method draw a rectangle that accepts width and height
+        /// <summary>
+        /// This method draw a rectangle that accepts width and height(filled required by Icanvas but is ignored for now)
+        /// </summary>
+        /// <param name="width">width of the the rectangle</param>
+        /// <param name="height">height of the rectangle</param>
+        /// <param name="filled"></param>
+
         public void Rect(int width, int height, bool filled)
         {
             Debug.WriteLine($"Rect called - Width: {width}, Height: {height}, Filled: {filled}");
@@ -84,7 +111,12 @@ namespace BariduleBOOSEapp
             g.DrawRectangle(pen, rect);
         }
 
-        //This method draws a triangle that accepts width, height
+        /// <summary>
+        /// This method draws a triangle that accepts width, height (filled is required by Icanvas but ignored for now)
+        /// </summary>
+        /// <param name="width">width of the triangle</param>
+        /// <param name="height">height of the triangle</param>
+        /// <param name="filled"></param>
         public void Tri(int width, int height, bool filled)
         {
             Debug.WriteLine($"Tri called - Width: {width}, Height: {height}, (outline)"); // debug output
@@ -99,12 +131,19 @@ namespace BariduleBOOSEapp
             g.DrawPolygon(pen, points);
         }
 
+        /// <summary>
+        /// This method clears the background to white
+        /// </summary>
         public void Clear()
         {
             g.Clear(Color.White); 
         }
 
-        //This draws a line to (x,y) and updates pen position
+        /// <summary>
+        /// This draws a line to (x,y) and updates pen position
+        /// </summary>
+        /// <param name="x"></param>
+        /// <param name="y"></param>
         public void DrawTo(int x, int y)
         {
             Debug.WriteLine($"DrawTo called - From ({Xpos}, {Ypos}) to ({x}, {y})");
@@ -114,13 +153,20 @@ namespace BariduleBOOSEapp
             Ypos = y;
         }
 
-        // returns the bitmap to be drawn on the form
+        /// <summary>
+        /// This method returns the bitmap object representing the canvas
+        /// </summary>
+        /// <returns></returns>
         public object getBitmap()
         {
             return CanvasBitmap; 
         }
 
-        // move pen to (x,y) without drawing
+        /// <summary>
+        /// This method moves the pen to (x,y) without drawing
+        /// </summary>
+        /// <param name="x"></param>
+        /// <param name="y"></param>
         public void MoveTo(int x, int y) 
 
         {
@@ -131,8 +177,9 @@ namespace BariduleBOOSEapp
                       
         }
 
-
-        // reset pen position
+        /// <summary>
+        /// resets pen position
+        /// </summary>
         public void Reset() 
         {
             Xpos = 0;
@@ -140,13 +187,15 @@ namespace BariduleBOOSEapp
 
         }
 
-        // make a canvas with a new size
+        /// <summary>
+        /// This method sets canvas size to given width and height in pixels, clears canvas and resets pen position
+        /// </summary>
+        /// <param name="width"></param>
+        /// <param name="height"></param>
         public void Set(int width, int height)
         {
            Debug.WriteLine($"Set called - New size: ({width}, {height})");
 
-
-            // This recreates the bitmap and clears, resetting pen position
             g.Dispose();
           CanvasBitmap.Dispose();
 
@@ -155,37 +204,58 @@ namespace BariduleBOOSEapp
             g = Graphics.FromImage(CanvasBitmap); 
             g.Clear(Color.White);
 
-            // reset pen position
+            
             Reset();
         }
 
-        // This sets pen colour method using RGB values
+        /// <summary>
+        /// This method sets pen colour method using RGB values
+        /// </summary>
+        /// <param name="red"></param>
+        /// <param name="green"></param>
+        /// <param name="blue"></param>
         public void SetColour(int red, int green, int blue)
         {
             Pen.Color = Color.FromArgb(red, green, blue);
         }
 
 
+        /// <summary>
+        /// overloaded triangle method without filled parameter
+        /// </summary>
+        /// <param name="width">width of the triangle</param>
+        /// <param name="height"> height of the triangle</param>
 
-        // overloaded triangle method without filled parameter
         public void Tri(int width, int height)
         {
-            Tri(width, height, false); 
+            Tri(width, height, false);
         }
 
-        // overloaded rectangle method without filled parameter
+        /// <summary>
+        /// overloaded rectangle method without filled parameter
+        /// </summary>
+        /// <param name="width">width of the rectangle</param>
+        /// <param name="height">height of the rectangle</param>
+
         public void Rect(int width, int height)
         {
             Rect(width, height, false);
         }
 
-        // overloaded circle method without filled parameter
+        /// <summary>
+        /// overloaded circle method without filled parameter
+        /// </summary>
+        /// <param name="radius">radius of the circle</param>
+
         public void Circle(int radius)
         {
             Circle(radius, false);
         }
 
-        // write text method in current pen colour at current pen position
+        /// <summary>
+        /// // This method writes text at current pen position
+        /// </summary>
+        /// <param name="text"></param>
         public void WriteText(string text) 
         {
             Debug.WriteLine($"WriteText called - Text: {text}"); 
@@ -199,7 +269,10 @@ namespace BariduleBOOSEapp
             }
         }
 
-        // This clears canvas to white and resets pen position (0,0)
+        /// <summary>
+        ///  This clears canvas to white and resets pen position (0,0)
+        /// </summary>
+
         public void ClearCanvas()
         {
             Debug.WriteLine("ClearCanvas called"); 

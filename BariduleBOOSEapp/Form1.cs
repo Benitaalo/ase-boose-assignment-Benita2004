@@ -1,26 +1,26 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-
 using BOOSE; 
 using System.Diagnostics;
-using System.Linq.Expressions; 
+
 
 namespace BariduleBOOSEapp 
 {
-    public partial class Form1 : Form  // partial class Form1 inherits from Form
+    /// <summary>
+    /// partial class Form1 inherits from Form
+    /// </summary>
+    public partial class Form1 : Form  
     {
-        // these objects are needed for BOOSE functionality
-        BenitaAppCanvas canvas;
-        CommandFactory Factory; 
-        StoredProgram Program; 
-        IParser Parser;
+        /// <summary>
+        /// this section contains objects needed for BOOSE functionality and UI components
+        /// </summary>
+       
+        
+        BenitaAppCanvas canvas;// custom canvas for drawing
+        CommandFactory Factory; // custom command factory
+        StoredProgram Program; // stored program to hold commands
+        IParser Parser;// An object that can parse commands
 
         // UI components
         TextBox commandBox;
@@ -29,6 +29,9 @@ namespace BariduleBOOSEapp
         Button aboutButton;
         TextBox debugBox;
 
+        /// <summary>
+        /// The Form1 constructor sets up the form, BOOSE components, and UI elements
+        /// </summary>
         public Form1()
         {
             InitializeComponent();
@@ -96,9 +99,6 @@ namespace BariduleBOOSEapp
             this.Controls.Add(debugBox); 
 
 
-
-
-
             // form properties
             this.Text = "Baridule BOOSE App - Benita's Canvas";
             this.BackColor = Color.LightBlue; 
@@ -108,7 +108,12 @@ namespace BariduleBOOSEapp
 
         }
 
-        // about button (shows about information)
+        /// <summary>
+        /// about button (shows about information)
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        
         private void AboutButton_Click(object? sender, EventArgs e)
         {
             string info = AboutBOOSE.about();
@@ -116,7 +121,12 @@ namespace BariduleBOOSEapp
             MessageBox.Show(AboutBOOSE.about(), "About Baridule BOOSE");
         }
 
-        // clear button (clears canvas and textbox)
+        /// <summary>
+        ///  clear button (clears canvas and textbox)
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+
         private void ClearButton_Click(object? sender, EventArgs e)
         {
             canvas.ClearCanvas();          
@@ -131,10 +141,12 @@ namespace BariduleBOOSEapp
         }
 
 
-       
-        
+        /// <summary>
+        ///  run button (parses and runs commands)
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
 
-        // run button (parses and runs commands)
         private void RunButton_Click(object? sender, EventArgs e) // this is the event handler for button click
         {
             try
@@ -161,29 +173,34 @@ namespace BariduleBOOSEapp
 
         }
 
-        // method to append debug messages to the debug textbox
-        public void DebugMessage(string message)
-        {
-            debugBox.AppendText(message + Environment.NewLine);
-        }
+        /// <summary>
+        /// method to log debug messages to the debug textbox
+        /// </summary>
+        /// <param name="message"></param>
 
-        // method to log debug messages to the debug textbox
         private void DebugLogToBox(string message)
         {
             debugBox.AppendText(message + Environment.NewLine);
         }
 
+        /// <summary>
+        /// logs debug messages to both output window and debug textbox
+        /// </summary>
+        /// <param name="message"></param>
 
-        // logs debug messages to both output window and debug textbox
         private void DebugLog(string message)
             {
             Debug.WriteLine(message); 
             DebugLogToBox(message); 
         }
 
-       
 
-        // paint event handler to draw the canvas bitmap on the form
+        /// <summary>
+        /// paint event handler to draw the canvas bitmap on the form
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+
         private void Form1_Paint(object sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics; 

@@ -7,7 +7,8 @@ using System.Threading.Tasks;
 
 namespace BariduleBOOSEapp
 {
-    // This class implements rect command without restrictions on size while also checking for valid integer input
+    // This class implements rect command without restrictions on size while also checking that width and height are greater than 0, and exactly 2 integer parameters are provided
+    
     public class Rectunrestricted : CommandTwoParameters
     {
         

@@ -2,78 +2,54 @@
 using BariduleBOOSEapp;
 using BOOSE;
 
-
+/// <summary>
+/// unit tests for basic pen movement and an end to end script using BOOSE
+/// </summary>
 
 
 
 namespace BariduleBOOSEapp.Test
-
 {
 
     [TestClass]
-    // Unit tests for pen movement commands in BenitaAppCanvas
-    public class PenCommandsTests
 
-    {
+        public class PenCommandsTests
+        { 
+         private static BenitaAppCanvas MakeCanvas() => new BenitaAppCanvas(240, 160);
 
-        private static BenitaAppCanvas MakeCanvas() => new BenitaAppCanvas(240, 160);
+         [TestMethod]
 
-
-
-        [TestMethod]
-        // Test that MoveTo sets the pen position correctly
+        // Test that MoveTo should place the pen exactly at (x,y) without drawing
         public void MoveTo_SetsPenPosition()
-
         {
-
             var c = MakeCanvas();
-
             c.MoveTo(50, 75);
-
             Assert.AreEqual(50, c.Xpos);
-
             Assert.AreEqual(75, c.Ypos);
-
         }
-
-
 
         [TestMethod]
-        // Test that DrawTo updates the pen position correctly
+        //Test that shows that DrawTo should draw a line from the current pen position to (x,y) and leave the pen at(x,y)
+
         public void DrawTo_UpdatesPenPosition()
-
         {
-
-            var c = MakeCanvas();
-
+             var c = MakeCanvas();
             c.MoveTo(10, 20);
-
             c.DrawTo(60, 40);
-
             Assert.AreEqual(60, c.Xpos);
-
             Assert.AreEqual(40, c.Ypos);
-
         }
-
 
 
         [TestMethod]
         // Test that a multiline program ends with the correct pen position
+
         public void MultilineProgram_EndPenMatches()
-
         {
-
             var canvas = MakeCanvas();
-
             var factory = new BenitaAppCommandFactory();
-
             var program = new StoredProgram(canvas);
-
             var parser = new Parser(factory, program);
-
-
-
             var script = @"moveto 0,0
 
 drawto 100,0
@@ -86,21 +62,27 @@ moveto 5,5
 
 drawto 2,3";
 
-
-
-            parser.ParseProgram(script);
-
-            program.Run();
-
-
+           parser.ParseProgram(script);
+           program.Run();
 
             Assert.AreEqual(2, canvas.Xpos);
-
             Assert.AreEqual(3, canvas.Ypos);
-
         }
-
     }
 
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 

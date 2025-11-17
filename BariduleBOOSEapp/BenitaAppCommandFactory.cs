@@ -7,10 +7,13 @@ using System.Threading.Tasks;
 
 namespace BariduleBOOSEapp
 {
+    /// <summary>
+    /// custom command factory for Benita application
+    /// </summary>
     public class BenitaAppCommandFactory : CommandFactory
     {
         public override ICommand MakeCommand(string commandType)
-        {
+        {        
 
             // i made the command lowercase so that it helps me eliminate case sensitivity issues
             if (commandType == null) throw new ArgumentNullException(nameof(commandType));
@@ -18,16 +21,14 @@ namespace BariduleBOOSEapp
 
 
 
-            // i am just checking the command name and returning the right object
-            // the default BOOSE commands i still want to allow
+            // i am just checking the command name and ensuring it's returning the right object 
+            
             if (commandType == ("moveto"))
                 return new MoveTounrestricted();
 
             if (commandType == "drawto")
                 return new DrawTo();
 
-
-            //my custom commands
             if (commandType == "tri")
                 return new Triunrestricted();  
             
@@ -41,6 +42,9 @@ namespace BariduleBOOSEapp
                 return new Write();
 
             if (commandType == "pen")
+                return new SetPenColourCommand();
+
+            if (commandType == "setcolour")
                 return new SetPenColourCommand();
 
             //if it's still not recognised, fall back to BOOSE default handling

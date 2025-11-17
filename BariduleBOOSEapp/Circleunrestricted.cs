@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace BariduleBOOSEapp
 {
-    // This class implements circle command without restrictions on radius while also checking for valid integer input
+    // This class implements circle command without restrictions on radius while also checking that radius is greater than 0, and exactly 1 integer parameter is provided
     public class Circleunrestricted : CommandOneParameter
     {
         public override void CheckParameters(string[] parameterList)
