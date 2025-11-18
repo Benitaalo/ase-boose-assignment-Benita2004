@@ -47,6 +47,11 @@ namespace BariduleBOOSEapp
             if (commandType == "setcolour")
                 return new SetPenColourCommand();
 
+            if (commandType == "write")
+                return new WriteTextCommand();
+
+
+
             //if it's still not recognised, fall back to BOOSE default handling
             return base.MakeCommand(commandType);
         }   
