@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace BariduleBOOSEapp
+ {
 ///<summary>
 /// Command for <c>circleunrestricted r</c> which draws a circle on the BenitaAppCanvas with no restriction on radius.
 ///</summary>
@@ -13,7 +14,7 @@ namespace BariduleBOOSEapp
 ///Expects exactly one integer parameter: radius.
 ///outlines circle at current pen position.
 ///</remarks>
-{
+
     public class Circleunrestricted : CommandOneParameter
     {
         /// <summary>

@@ -111,8 +111,8 @@ namespace BariduleBOOSEapp
         /// <summary>
         /// about button (shows about information)
         /// </summary>
-        /// <param name="sender">The about button that raised the event
-        /// <param name="e">Standard click event data
+        /// <param name="sender">The about button that raised the event </param>
+        /// <param name="e">Standard click event data </param>
         private void AboutButton_Click(object? sender, EventArgs e)
         {
             string info = AboutBOOSE.about();
@@ -123,8 +123,8 @@ namespace BariduleBOOSEapp
         /// <summary>
         ///  clear button (clears canvas and textbox)
         /// </summary>
-        /// <param name="sender">The clear button that raised the event
-        /// <param name="e">Standard click event data
+        /// <param name="sender">The clear button that raised the event </param>
+        /// <param name="e">Standard click event data </param>
         private void ClearButton_Click(object? sender, EventArgs e)
         {
             canvas.ClearCanvas();          
@@ -142,8 +142,8 @@ namespace BariduleBOOSEapp
         /// <summary>
         ///  run button (parses and runs commands)
         /// </summary>
-        /// <param name="sender">The run button that raised the event
-        /// <param name="e">Standard click event data
+        /// <param name="sender">The run button that raised the event </param>
+        /// <param name="e">Standard click event data </param>
        private void RunButton_Click(object? sender, EventArgs e) // this is the event handler for button click
         {
             try
@@ -173,7 +173,7 @@ namespace BariduleBOOSEapp
         /// <summary>
         /// method to log debug messages to the debug textbox
         /// </summary>
-        /// <param name="message">Status note to show user
+        /// <param name="message">Status note to show user </param>
         private void DebugLogToBox(string message)
         {
             debugBox.AppendText(message + Environment.NewLine);
@@ -182,7 +182,7 @@ namespace BariduleBOOSEapp
         /// <summary>
         /// logs debug messages to both output window and debug textbox
         /// </summary>
-        /// <param name="message">Status note to show user
+        /// <param name="message">Status note to show user </param>
         private void DebugLog(string message)
             {
             Debug.WriteLine(message); 
@@ -192,8 +192,8 @@ namespace BariduleBOOSEapp
         /// <summary>
         /// paint event handler to draw the canvas bitmap on the form
         /// </summary>
-        /// <param name="sender">The form receiving the paint event
-        /// <param name="e">Paint event data
+        /// <param name="sender">The form receiving the paint event </param>
+        /// <param name="e">Paint event data </param>
         private void Form1_Paint(object sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics; 

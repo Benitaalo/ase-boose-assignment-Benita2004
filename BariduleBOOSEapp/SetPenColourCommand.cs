@@ -16,7 +16,7 @@ namespace BariduleBOOSEapp
     public class SetPenColourCommand : CommandThreeParameters
     {
         /// <summary>
-        /// Applies the pen colour to the canvas using the three integer parameters from <see cref="CommandThreeParameters.Paramsint"/>.
+        /// Applies the pen colour to the canvas using the three integer parameters/>.
         /// </summary>
         /// <exception cref="BOOSEException"> Ensures user enters 3 integers</exception>
         public override void Execute()

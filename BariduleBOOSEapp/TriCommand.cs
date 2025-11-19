@@ -17,7 +17,7 @@ namespace BariduleBOOSEapp
         public TriCommand() : base() { }
 
         /// <summary>
-        /// Reads <c>w</c> and <c>h</c> parameters from <see cref="CommandTwoParameters.Paramsint"/> and draws a triangle on the canvas.
+        /// Reads <c>w</c> and <c>h</c> parameters and draws a triangle on the canvas.
         /// </summary>
         public override void Execute()
         {

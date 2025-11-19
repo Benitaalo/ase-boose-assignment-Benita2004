@@ -51,13 +51,18 @@ namespace BariduleBOOSEapp
         }
 
         /// <summary>
-        ///  Current pen X and Y position coordinates
+        ///  Current pen X coordinate
         /// </summary>
-
         public int Xpos { get => xPos; set => xPos = value; } 
+
+        /// <summary>
+        /// Current pen Y coordinate
+        /// </summary>
         public int Ypos { get => yPos; set => yPos = value; }
 
-        //The pen used for drawing
+        /// <summary>
+        /// Pen used for drawing
+        /// </summary>
         public Pen Pen { get; private set; }
 
         /// <summary>
