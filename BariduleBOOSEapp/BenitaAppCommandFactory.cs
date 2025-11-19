@@ -12,6 +12,12 @@ namespace BariduleBOOSEapp
     /// </summary>
     public class BenitaAppCommandFactory : CommandFactory
     {
+        /// <summary>
+        /// Creates a command object for a parsed keyword.
+        /// </summary>
+        /// <param name="commandType"> The command name typed by the user</param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentNullException">Throw when the command name is null</exception>
         public override ICommand MakeCommand(string commandType)
         {        
 
@@ -19,38 +25,26 @@ namespace BariduleBOOSEapp
             if (commandType == null) throw new ArgumentNullException(nameof(commandType));
             commandType = commandType.Trim().ToLowerInvariant();
 
-
-
-            // i am just checking the command name and ensuring it's returning the right object 
-            
+            //movement
             if (commandType == ("moveto"))
                 return new MoveTounrestricted();
-
             if (commandType == "drawto")
                 return new DrawTo();
-
+            //shapes
             if (commandType == "tri")
-                return new Triunrestricted();  
-            
+                return new Triunrestricted();            
             if (commandType == "circle") 
                 return new Circleunrestricted();
-
             if (commandType == "rect")
-                return new Rectunrestricted();
-
-            if (commandType == "write")
-                return new Write();
-
+                return new Rectunrestricted();          
+            //colour
             if (commandType == "pen")
                 return new SetPenColourCommand();
-
             if (commandType == "setcolour")
                 return new SetPenColourCommand();
-
+            //write
             if (commandType == "write")
                 return new WriteTextCommand();
-
-
 
             //if it's still not recognised, fall back to BOOSE default handling
             return base.MakeCommand(commandType);

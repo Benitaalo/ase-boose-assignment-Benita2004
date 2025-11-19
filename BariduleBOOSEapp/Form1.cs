@@ -8,19 +8,19 @@ using System.Diagnostics;
 namespace BariduleBOOSEapp 
 {
     /// <summary>
-    /// partial class Form1 inherits from Form
+    /// Main WinForms window for the app
+    /// Hosts the command textbox, buttons, and debug output and  displays the drawing bitmap produced by <see cref="BenitaAppCanvas"/>
     /// </summary>
     public partial class Form1 : Form  
     {
-        /// <summary>
-        /// this section contains objects needed for BOOSE functionality and UI components
-        /// </summary>
-       
-        
-        BenitaAppCanvas canvas;// custom canvas for drawing
-        CommandFactory Factory; // custom command factory
-        StoredProgram Program; // stored program to hold commands
-        IParser Parser;// An object that can parse commands
+        /// <summary>The drawing surface the program renders onto</summary>             
+        BenitaAppCanvas canvas;
+        /// <summary>Resolves text keywords to command objects.</summary>
+        CommandFactory Factory;
+        /// <summary>Holds parsed commands ready to run</summary>
+        StoredProgram Program; 
+        /// <summary>Parses the user's text into commands.</summary>
+        IParser Parser;
 
         // UI components
         TextBox commandBox;
@@ -111,9 +111,8 @@ namespace BariduleBOOSEapp
         /// <summary>
         /// about button (shows about information)
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        
+        /// <param name="sender">The about button that raised the event
+        /// <param name="e">Standard click event data
         private void AboutButton_Click(object? sender, EventArgs e)
         {
             string info = AboutBOOSE.about();
@@ -124,9 +123,8 @@ namespace BariduleBOOSEapp
         /// <summary>
         ///  clear button (clears canvas and textbox)
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-
+        /// <param name="sender">The clear button that raised the event
+        /// <param name="e">Standard click event data
         private void ClearButton_Click(object? sender, EventArgs e)
         {
             canvas.ClearCanvas();          
@@ -144,10 +142,9 @@ namespace BariduleBOOSEapp
         /// <summary>
         ///  run button (parses and runs commands)
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-
-        private void RunButton_Click(object? sender, EventArgs e) // this is the event handler for button click
+        /// <param name="sender">The run button that raised the event
+        /// <param name="e">Standard click event data
+       private void RunButton_Click(object? sender, EventArgs e) // this is the event handler for button click
         {
             try
             {
@@ -176,8 +173,7 @@ namespace BariduleBOOSEapp
         /// <summary>
         /// method to log debug messages to the debug textbox
         /// </summary>
-        /// <param name="message"></param>
-
+        /// <param name="message">Status note to show user
         private void DebugLogToBox(string message)
         {
             debugBox.AppendText(message + Environment.NewLine);
@@ -186,21 +182,18 @@ namespace BariduleBOOSEapp
         /// <summary>
         /// logs debug messages to both output window and debug textbox
         /// </summary>
-        /// <param name="message"></param>
-
+        /// <param name="message">Status note to show user
         private void DebugLog(string message)
             {
             Debug.WriteLine(message); 
             DebugLogToBox(message); 
         }
 
-
         /// <summary>
         /// paint event handler to draw the canvas bitmap on the form
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-
+        /// <param name="sender">The form receiving the paint event
+        /// <param name="e">Paint event data
         private void Form1_Paint(object sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics; 

@@ -7,9 +7,18 @@ using System.Threading.Tasks;
 
 namespace BariduleBOOSEapp
 {
-    // This class implements setpencolour command which sets the pen colour using 3 integer parameters for r,g,b values
+    /// <summary>
+    /// Command for <c>setpencolour</c> which sets the pen colour using 3 integer parameters for r,g,b values.
+    /// </summary>
+    /// <remarsk>
+    /// Expects exactly three integer parameters: red, green, blue values (0-255).
+    /// </remarsk>  
     public class SetPenColourCommand : CommandThreeParameters
     {
+        /// <summary>
+        /// Applies the pen colour to the canvas using the three integer parameters from <see cref="CommandThreeParameters.Paramsint"/>.
+        /// </summary>
+        /// <exception cref="BOOSEException"> Ensures user enters 3 integers</exception>
         public override void Execute()
         {
             base.Execute();

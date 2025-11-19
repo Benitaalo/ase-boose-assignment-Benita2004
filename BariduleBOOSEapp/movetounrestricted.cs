@@ -7,9 +7,17 @@ using System.Threading.Tasks;
 
 namespace BariduleBOOSEapp
 {
-    // This class implements move to command without restrictions
+    /// <summary>
+    /// Command for <c>movetounrestricted x,y</c> which moves the pen to the specified coordinates without restrictions.
+    /// </summary>
+    /// <remarks>
+    /// Expects exactly two integer parameters: x and y coordinates.
+    /// </remarks>
     public class  MoveTounrestricted :CommandTwoParameters
     {
+        /// <summary>
+        /// Parses <c>x</c>, <c>y</c> coordinates and moves the pen to the specified location without restrictions.
+        /// </summary>
         public override void Execute()
         {
             base.Execute();

@@ -3,19 +3,26 @@ using BOOSE;
 
 namespace BariduleBOOSEapp
 {
-    //This class creates a command to draw a triangle on the BenitaAppCanvas
+    /// <summary>
+    /// Command for drawing a triangle on the BenitaAppCanvas with given width and height.
+    /// </summary>
+    /// <remarks>
+    /// Expects exactly two integer parameters: width and height.
+    /// </remarks>
     public class TriCommand : CommandTwoParameters
     {
-        public TriCommand() : base()
-        {
+        /// <summary>
+        /// Constructor for TriCommand
+        /// </summary>
+        public TriCommand() : base() { }
 
-        }
-
+        /// <summary>
+        /// Reads <c>w</c> and <c>h</c> parameters from <see cref="CommandTwoParameters.Paramsint"/> and draws a triangle on the canvas.
+        /// </summary>
         public override void Execute()
         {
             base.Execute();
 
-            // gets width and height from user input
             int width = Paramsint[0];
             int height = Paramsint[1];
 

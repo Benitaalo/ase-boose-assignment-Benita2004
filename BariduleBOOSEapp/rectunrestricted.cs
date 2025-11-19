@@ -7,11 +7,20 @@ using System.Threading.Tasks;
 
 namespace BariduleBOOSEapp
 {
-    // This class implements rect command without restrictions on size while also checking that width and height are greater than 0, and exactly 2 integer parameters are provided
-    
+    /// <summary>
+    /// Command for <c>rect w,h</c> draws a rectangle on the BenitaAppCanvas with given width and height.
+    /// </summary>
+    /// <remarks>
+    /// Unrestricted (allows any integre vales for width and height no 150 cap).
+    /// Also checks width and height are positive integers greater.
+    /// </remarks>
+
     public class Rectunrestricted : CommandTwoParameters
     {
-        
+        /// <summary>
+        /// Parses <c>rect w,h</c> command parameters, checks they are integers and draws rectangle on canvas.
+        /// </summary>
+        /// <exception cref="BOOSEException">Thrown if there are not two integers or if user enters any dimension less than 1</exception>
         public override void Execute()
         {
             base.Execute();

@@ -2,25 +2,29 @@
 using BariduleBOOSEapp;
 using BOOSE;
 
-/// <summary>
-/// unit tests for basic pen movement and an end to end script using BOOSE
-/// </summary>
-
-
 
 namespace BariduleBOOSEapp.Test
 {
+          /// <summary>
+         /// Verifies that pen movement behaviour works as expected on the BenitaAppCanvas.
+        /// </summary>
 
     [TestClass]
-
         public class PenCommandsTests
-        { 
-         private static BenitaAppCanvas MakeCanvas() => new BenitaAppCanvas(240, 160);
+        {
+        /// <summary>
+        /// Creates a new BenitaAppCanvas for testing.
+        /// </summary>      
+        private static BenitaAppCanvas MakeCanvas() => new BenitaAppCanvas(240, 160);
 
-         [TestMethod]
-
-        // Test that MoveTo should place the pen exactly at (x,y) without drawing
-        public void MoveTo_SetsPenPosition()
+        /// <summary>
+        /// Asserts that <c>MoveTo(x,y)</c> sets <c>Xpos</c> and <c>Ypos</c> exactly to the given coordinates.
+        /// </summary>
+        /// <remarks>
+        /// <c>MoveTo</c> does not draw; it only moves the pen position.
+        /// </remarks>
+        [TestMethod]       
+       public void MoveTo_SetsPenPosition()
         {
             var c = MakeCanvas();
             c.MoveTo(50, 75);
@@ -28,9 +32,10 @@ namespace BariduleBOOSEapp.Test
             Assert.AreEqual(75, c.Ypos);
         }
 
-        [TestMethod]
-        //Test that shows that DrawTo should draw a line from the current pen position to (x,y) and leave the pen at(x,y)
-
+        /// <summary>
+        /// Asserts that <c>DrawTo(x,y)</c> updates <c>Xpos</c> and <c>Ypos</c> to the target point after drawing a line.
+        /// </summary>
+        [TestMethod]       
         public void DrawTo_UpdatesPenPosition()
         {
              var c = MakeCanvas();
@@ -40,10 +45,10 @@ namespace BariduleBOOSEapp.Test
             Assert.AreEqual(40, c.Ypos);
         }
 
-
-        [TestMethod]
-        // Test that a multiline program ends with the correct pen position
-
+        /// <summary>
+        /// This parses and runs a multiline program checking final Xpos and Ypos match the last MoveTo/DrawTo commands.
+        /// </summary>
+        [TestMethod]        
         public void MultilineProgram_EndPenMatches()
         {
             var canvas = MakeCanvas();
