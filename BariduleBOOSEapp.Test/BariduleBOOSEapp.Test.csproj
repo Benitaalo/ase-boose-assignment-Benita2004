@@ -1,4 +1,4 @@
-<!-- File: BariduleBOOSEapp.Test/BariduleBOOSEapp.Test.csproj -->
+﻿<!-- File: BariduleBOOSEapp.Test/BariduleBOOSEapp.Test.csproj -->
 <Project Sdk="MSTest.Sdk/3.6.4">
 
   <PropertyGroup>
@@ -17,7 +17,7 @@
 
   <ItemGroup>
     <Reference Include="BOOSE">
-      <HintPath>..\..\..\Downloads\BOOSE.dll</HintPath>
+      <HintPath>..\..\..\..\Downloads\BOOSE.dll</HintPath>
     </Reference>
   </ItemGroup>
 
