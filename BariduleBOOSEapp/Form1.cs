@@ -20,7 +20,8 @@ namespace BariduleBOOSEapp
         /// <summary>Holds parsed commands ready to run</summary>
         StoredProgram Program; 
         /// <summary>Parses the user's text into commands.</summary>
-        IParser Parser;
+        IParser BaseParser;
+        AppParser Parser;
 
         // UI components
         TextBox commandBox;
@@ -42,8 +43,9 @@ namespace BariduleBOOSEapp
             //canvas and BOOSE setup
             canvas = new BenitaAppCanvas(1100, 750);         
             Factory = new BenitaAppCommandFactory(); 
-            Program = new StoredProgram(canvas); 
-            Parser = new Parser(Factory, Program); 
+            Program = new AppStoredProgram(canvas); 
+            BaseParser = new Parser(Factory, Program); 
+            Parser = new AppParser(BaseParser);
 
 
             // creates textbox which enables me type commands
@@ -130,8 +132,9 @@ namespace BariduleBOOSEapp
             canvas.ClearCanvas();          
             commandBox.Text = "";
 
-            Program = new StoredProgram(canvas); 
-            Parser = new Parser(Factory, Program); 
+            Program = new AppStoredProgram(canvas); 
+            BaseParser = new Parser(Factory, Program); 
+            Parser = new AppParser(BaseParser);
 
             DebugLog("Canvas and command box cleared.");
             this.Invalidate(); 

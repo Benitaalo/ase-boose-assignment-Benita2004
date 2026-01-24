@@ -45,6 +45,15 @@ namespace BariduleBOOSEapp
             //write
             if (commandType == "write")
                 return new WriteTextCommand();
+            //conditionals
+            if (commandType == "int")
+                return new IntUnrestricted();
+            if (commandType == "real")
+                return new RealUnrestricted();
+            if (commandType == "bool")
+                return new BoolUnrestricted();
+
+
 
             //if it's still not recognised, fall back to BOOSE default handling
             return base.MakeCommand(commandType);
