@@ -1,77 +1,62 @@
-﻿using BOOSE;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using BOOSE;
 using System;
 
 namespace BariduleBOOSEapp
 {
     /// <summary>
-    /// Unrestricted INT variable declaration command.
-    /// Allows scripts like: int control = 50
-    /// Also supports expressions like: int x = control + 1
+    /// Declares or updates an integer variable in a BOOSE script.
+    ///
+    /// Syntax:
+    ///   int name = value
+    ///   int name = expression
+    ///   int name = otherVariable
+    ///
+    /// Examples:
+    ///   int count = 0
+    ///   int count = count + 1
+    ///   int x = y
     /// </summary>
-    public class IntUnrestricted : Command, ICommand
+    public class IntUnrestricted : Command, IAppCommand
     {
-        /// <summary>
-        /// Stores the variable name part (example: "control").
-        /// </summary>
-        private string varName = "";
+        private string _varName   = "";
+        private string _valueText = "0";
+
+        /// <summary>No strict validation — errors are caught in Execute.</summary>
+        public override void CheckParameters(string[] parameterList) { }
 
         /// <summary>
-        /// Stores the raw value text (example: "50" or "control + 1").
-        /// </summary>
-        private string valueText = "0";
-
-        /// <summary>
-        /// BOOSE calls this before Compile/Execute to validate the parameters.
-        /// If we don't implement it, we get the abstract-member error you're seeing.
-        /// </summary>
-        /// <param name="parameterList">Parameters passed from the BOOSE parser.</param>
-        public override void CheckParameters(string[] parameterList)
-        {
-            if (parameterList == null || parameterList.Length < 3)
-                throw new CommandException("int syntax is: int name = value");
-
-            // Expected at least: name = value
-            if (parameterList[1] != "=")
-                throw new CommandException("int syntax is: int name = value");
-
-            if (string.IsNullOrWhiteSpace(parameterList[0]))
-                throw new CommandException("int variable name cannot be empty.");
-        }
-
-        /// <summary>
-        /// Compile runs after parsing (but before execution).
-        /// Here I extract the variable name and the value/expression.
+        /// Parses the variable name and value from ParameterList (the raw string).
+        /// Format expected: "name = value"
         /// </summary>
         public override void Compile()
         {
-            // BOOSE gives parameters like: [name, "=", value, ...]
-            varName = Parameters[0];
+            // ParameterList is the raw string after the keyword e.g. "count = 5"
+            string raw = ParameterList?.Trim() ?? "";
 
-            // Value may be more than one token if it's an expression (e.g. control + 1)
-            valueText = string.Join(" ", Parameters, 2, Parameters.Length - 2);
+            int eqIndex = raw.IndexOf('=');
+            if (eqIndex < 0)
+                throw new CommandException("int syntax:  int name = value");
+
+            _varName   = raw.Substring(0, eqIndex).Trim();
+            _valueText = raw.Substring(eqIndex + 1).Trim();
+
+            if (string.IsNullOrWhiteSpace(_varName))
+                throw new CommandException("int variable name cannot be empty.");
+            if (string.IsNullOrWhiteSpace(_valueText))
+                throw new CommandException("int value cannot be empty.");
         }
 
         /// <summary>
-        /// Execute runs when the program is running.
-        /// Converts the value into an int and stores it in AppStoredProgram.
+        /// Resolves the value at runtime (literal, variable name, or expression)
+        /// and stores the result as an int inside AppStoredProgram.
         /// </summary>
         public override void Execute()
         {
-            if (Program is not AppStoredProgram program)
+            var prog = AppStoredProgram.GetFor(this); if (prog == null)
                 throw new CommandException("IntUnrestricted requires AppStoredProgram.");
 
-            int value;
-
-            if (program.IsExpression(valueText))
-                value = Convert.ToInt32(program.EvaluateExpression(valueText));
-            else
-                value = Convert.ToInt32(valueText);
-
-            program.SetVar(varName, value);
+            int value = prog.ResolveInt(_valueText);
+            prog.SetVar(_varName, value);
         }
     }
 }

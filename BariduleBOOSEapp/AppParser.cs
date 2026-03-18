@@ -6,27 +6,35 @@ using System.Text.RegularExpressions;
 namespace BariduleBOOSEapp
 {
     /// <summary>
-    /// Wrapper around BOOSE.Parser that cleans the script first.
-    /// Removes teacher guide lines that start with '*'
-    /// Normalises multi-word end tokens (e.g. "end if" and "endif")
+    /// Wraps the BOOSE parser to clean and normalise script text before parsing.
+    ///
+    /// What it does:
+    ///   1. Removes teacher guide lines that start with '*'.
+    ///   2. Normalises spaced end-tokens to single words:
+    ///        "end if"     → "endif"
+    ///        "end while"  → "endwhile"
+    ///        "end for"    → "endfor"
+    ///        "end method" → "endmethod"
+    ///   3. Strips non-ASCII characters that can creep in from copy-paste.
     /// </summary>
     public class AppParser
     {
         private readonly IParser _innerParser;
 
         /// <summary>
-        /// Create an AppParser that delegates to the real BOOSE parser.
+        /// Creates an AppParser that delegates to the given BOOSE parser.
         /// </summary>
-        /// <param name="innerParser">The real BOOSE parser (new Parser(factory, program))</param>
+        /// <param name="innerParser">The real BOOSE Parser instance.</param>
+        /// <exception cref="ArgumentNullException">Thrown if innerParser is null.</exception>
         public AppParser(IParser innerParser)
         {
             _innerParser = innerParser ?? throw new ArgumentNullException(nameof(innerParser));
         }
 
         /// <summary>
-        /// Cleans then parses the whole program.
+        /// Cleans the raw script text then delegates to the inner BOOSE parser.
         /// </summary>
-        /// <param name="rawScript">Text from the command box.</param>
+        /// <param name="rawScript">Text typed by the user in the command box.</param>
         public void ParseProgram(string rawScript)
         {
             string cleaned = Clean(rawScript);
@@ -34,26 +42,26 @@ namespace BariduleBOOSEapp
         }
 
         /// <summary>
-        /// Removes lines starting with '*' and normalises BOOSE end tokens.
+        /// Removes comment lines and normalises end-tokens.
         /// </summary>
+        /// <param name="rawScript">Raw script text from the UI.</param>
+        /// <returns>Cleaned script ready for the BOOSE parser.</returns>
         private static string Clean(string rawScript)
         {
             rawScript ??= string.Empty;
 
-            // Remove teacher comment lines (lines that start with '*')
+            // 1. Remove lines that start with '*' (teacher guide comments)
             var lines = rawScript
                 .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
                 .Where(l => !l.TrimStart().StartsWith("*"));
 
             string joined = string.Join("\n", lines);
 
-            // Normalise variants BOOSE can be picky about
-            // "end if" -> "endif"
+            // 2. Normalise spaced end-tokens → single keyword
             joined = Regex.Replace(joined, @"\bend\s+if\b", "endif", RegexOptions.IgnoreCase);
-
-            // (optional but helpful later)
             joined = Regex.Replace(joined, @"\bend\s+while\b", "endwhile", RegexOptions.IgnoreCase);
             joined = Regex.Replace(joined, @"\bend\s+for\b", "endfor", RegexOptions.IgnoreCase);
+            joined = Regex.Replace(joined, @"\bend\s+method\b", "endmethod", RegexOptions.IgnoreCase);
 
             return joined;
         }

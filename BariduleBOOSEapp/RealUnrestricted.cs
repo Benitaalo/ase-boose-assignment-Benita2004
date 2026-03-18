@@ -1,70 +1,37 @@
-﻿using BOOSE;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using BOOSE;
 using System;
-
 
 namespace BariduleBOOSEapp
 {
     /// <summary>
-    /// Unrestricted REAL variable declaration command.
-    /// Example usage in script:
-    /// real speed = 12.5
-    /// real x = y + 2.5
+    /// Declares or updates a real (double) variable in a BOOSE script.
+    /// Syntax:  real name = value
     /// </summary>
-    public class RealUnrestricted : Command, ICommand
+    public class RealUnrestricted : Command, IAppCommand
     {
-        /// <summary>
-        /// Name of the variable being created.
-        /// </summary>
-        private string varName = "";
+        private string _varName   = "";
+        private string _valueText = "0";
 
-        /// <summary>
-        /// Text version of the value or expression.
-        /// </summary>
-        private string valueText = "0";
+        public override void CheckParameters(string[] parameterList) { }
 
-        /// <summary>
-        /// Reads parameters from the parsed command.
-        /// Expected format: real name = value
-        /// </summary>
         public override void Compile()
         {
-            if (Parameters.Length >= 1)
-                varName = Parameters[0];
+            string raw = ParameterList?.Trim() ?? "";
+            int eqIndex = raw.IndexOf('=');
+            if (eqIndex < 0)
+                throw new CommandException("real syntax:  real name = value");
 
-            if (Parameters.Length >= 3 && Parameters[1] == "=")
-                valueText = Parameters[2];
+            _varName   = raw.Substring(0, eqIndex).Trim();
+            _valueText = raw.Substring(eqIndex + 1).Trim();
         }
 
-        /// <summary>
-        /// Executes the command and stores the value in AppStoredProgram.
-        /// Supports expressions using existing variables.
-        /// </summary>
         public override void Execute()
         {
-            AppStoredProgram program = (AppStoredProgram)Program;
+            var prog = AppStoredProgram.GetFor(this); if (prog == null)
+                throw new CommandException("RealUnrestricted requires AppStoredProgram.");
 
-            double value;
-
-            if (program.IsExpression(valueText))
-                value = Convert.ToDouble(program.EvaluateExpression(valueText));
-            else
-                value = Convert.ToDouble(valueText);
-
-            program.SetVar(varName, value);
-        }
-
-        /// <summary>
-        /// BOOSE requires this method for parameter checking.
-        /// I allow all parameters and handle errors during execution instead.
-        /// </summary>
-        /// <param name="parameters">Raw parameters from the parser.</param>
-        public override void CheckParameters(string[] parameters)
-        {
-            // No restriction — allow everything
+            double value = prog.ResolveDouble(_valueText);
+            prog.SetVar(_varName, value);
         }
     }
 }

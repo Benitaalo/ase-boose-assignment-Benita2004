@@ -1,38 +1,40 @@
-﻿using BOOSE;
+using BOOSE;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BariduleBOOSEapp
 {
     /// <summary>
-    /// TRI command with unrestricted width and height parameters.
-    /// Reads two integer parameters: width and height and draws a triangle on the BenitaAppCanvas.
+    /// Draws a triangle at the current pen position.
+    /// Syntax:  tri width height
     /// </summary>
-    public class Triunrestricted : CommandTwoParameters
+    public class Triunrestricted : CommandTwoParameters, IAppCommand
     {
-        /// <summary>
-        /// Parse the two integer parameters for width and height, checking they are greater than 0 then draw the triangle on the canvas.
-        /// </summary>
-        /// <exception cref="BOOSEException">Thrown if width/height are less than 1 or if two integers were not given</exception>
+        private string _widthToken  = "1";
+        private string _heightToken = "1";
+
+        public override void CheckParameters(string[] parameterList) { }
+
+        public override void Compile()
+        {
+            base.Compile();
+            string raw = ParameterList?.Trim() ?? "";
+            string[] parts = raw.Split(new char[]{' ',',','\t'}, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 2)
+                throw new CommandException("tri requires 2 parameters:  tri width height");
+            _widthToken  = parts[0];
+            _heightToken = parts[1];
+        }
 
         public override void Execute()
         {
-            // Call base Execute to handle parameter parsing and validation
-            base.Execute();
-            // Get width and height from parameters
-            int w = Paramsint[0];
-            int h = Paramsint[1];
-            // Validate width and height are greater than 0
-            if (w < 1 || h < 1)
-                throw new BOOSEException("Triangle width and height have to be greater than 0.");
-            // Ensure we have exactly two parameters
-            if (parameters == null || parameters.Length < 2)
-                throw new BOOSEException("Triangle command requires exactly 2 integer parameters: width and height");
-            // Draw the triangle on the canvas
-            ((BenitaAppCanvas)Canvas).Tri(Paramsint[0], Paramsint[1]);
+            var prog = AppStoredProgram.GetFor(this); if (prog == null)
+                throw new CommandException("Triunrestricted requires AppStoredProgram.");
+            int width  = prog.ResolveInt(_widthToken);
+            int height = prog.ResolveInt(_heightToken);
+            if (prog._myCanvas is BenitaAppCanvas bCanvas)
+                bCanvas.Tri(width, height);
+            else
+                throw new CommandException("tri requires a BenitaAppCanvas.");
         }
     }
 }

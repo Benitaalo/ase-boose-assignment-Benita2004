@@ -1,211 +1,259 @@
 ﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
-using BOOSE; 
+using BOOSE;
 using System.Diagnostics;
 
-
-namespace BariduleBOOSEapp 
+namespace BariduleBOOSEapp
 {
     /// <summary>
-    /// Main WinForms window for the app
-    /// Hosts the command textbox, buttons, and debug output and  displays the drawing bitmap produced by <see cref="BenitaAppCanvas"/>
+    /// Main WinForms window for the Baridule BOOSE Application.
+    ///
+    /// Layout:
+    ///   Left panel  — command text box, Run / Clear / About / Undo / Redo buttons, debug output box.
+    ///   Right panel — the BenitaAppCanvas drawing area.
+    ///
+    /// Component 2 additions:
+    ///   - Undo and Redo buttons wired to CommandHistory (Command Design Pattern).
+    ///   - Clear button now executes a ClearCanvasCommand through CommandHistory
+    ///     so the clear can be undone.
     /// </summary>
-    public partial class Form1 : Form  
+    public partial class Form1 : Form
     {
-        /// <summary>The drawing surface the program renders onto</summary>             
-        BenitaAppCanvas canvas;
-        /// <summary>Resolves text keywords to command objects.</summary>
-        CommandFactory Factory;
-        /// <summary>Holds parsed commands ready to run</summary>
-        StoredProgram Program; 
-        /// <summary>Parses the user's text into commands.</summary>
-        IParser BaseParser;
-        AppParser Parser;
+        // ── BOOSE components ──────────────────────────────────────────────────
+        /// <summary>The drawing surface all BOOSE commands render onto.</summary>
+        private BenitaAppCanvas _canvas;
 
-        // UI components
-        TextBox commandBox;
-        Button runButton;
-        Button clearButton;
-        Button aboutButton;
-        TextBox debugBox;
+        /// <summary>Factory that maps keywords to command objects (Factory Pattern).</summary>
+        private CommandFactory _factory;
+
+        /// <summary>Holds parsed commands and runs them.</summary>
+        private AppStoredProgram _program;
+
+        /// <summary>Inner BOOSE parser instance.</summary>
+        private IParser _baseParser;
+
+        /// <summary>Wrapper that cleans script text before passing to BOOSE parser.</summary>
+        private AppParser _parser;
+
+        // ── UI controls ───────────────────────────────────────────────────────
+        private TextBox _commandBox;
+        private Button _runButton;
+        private Button _clearButton;
+        private Button _aboutButton;
+        private Button _undoButton;
+        private Button _redoButton;
+        private TextBox _debugBox;
+
+        // ─────────────────────────────────────────────────────────────────────
 
         /// <summary>
-        /// The Form1 constructor sets up the form, BOOSE components, and UI elements
+        /// Initialises the form, the BOOSE components, and all UI controls.
         /// </summary>
         public Form1()
         {
             InitializeComponent();
 
-            //writes BOOSE about information to debug output window
+            // Write BOOSE about info to the debug output window on startup
             Debug.WriteLine(AboutBOOSE.about());
 
-            //canvas and BOOSE setup
-            canvas = new BenitaAppCanvas(1100, 750);         
-            Factory = new BenitaAppCommandFactory(); 
-            Program = new AppStoredProgram(canvas); 
-            BaseParser = new Parser(Factory, Program); 
-            Parser = new AppParser(BaseParser);
+            // ── Initialise BOOSE stack ────────────────────────────────────────
+            _canvas = new BenitaAppCanvas(1100, 750);
+            _factory = new BenitaAppCommandFactory();
+            _program = new AppStoredProgram(_canvas);
+            _baseParser = new Parser(_factory, _program);
+            _parser = new AppParser(_baseParser);
 
+            // ── Command box ───────────────────────────────────────────────────
+            _commandBox = new TextBox();
+            _commandBox.Multiline = true;
+            _commandBox.Size = new Size(255, 260);
+            _commandBox.Location = new Point(10, 10);
+            _commandBox.ScrollBars = ScrollBars.Vertical;
+            _commandBox.Font = new Font("Courier New", 9);
+            _commandBox.Text = "";
+            this.Controls.Add(_commandBox);
 
-            // creates textbox which enables me type commands
-            commandBox = new TextBox();
-            commandBox.Multiline = true;
-            commandBox.Size = new Size(250, 250); 
-            commandBox.Left = 10; 
-            commandBox.Top = 10; 
-            commandBox.ScrollBars = ScrollBars.Vertical; 
-            commandBox.Font = new Font("Arial", 10); 
-                                                       
+            // ── Row 1 buttons: Run | Clear | About ────────────────────────────
+            int btnTop = _commandBox.Bottom + 8;
 
-            // this ensures there is no default commands so the form starts blank
-            commandBox.Text = "";
-            this.Controls.Add(commandBox);
+            _runButton = new Button();
+            _runButton.Text = "Run";
+            _runButton.Size = new Size(75, 28);
+            _runButton.Location = new Point(10, btnTop);
+            _runButton.Click += RunButton_Click;
+            this.Controls.Add(_runButton);
 
-            // run button to execute commands
-            runButton = new Button();
-            runButton.Text = "Run";
-            runButton.Size = new Size(80, 30); 
-            runButton.Left = 10; 
-            runButton.Top = commandBox.Bottom + 10; 
-            runButton.Click += RunButton_Click; 
-            this.Controls.Add(runButton);
+            _clearButton = new Button();
+            _clearButton.Text = "Clear";
+            _clearButton.Size = new Size(75, 28);
+            _clearButton.Location = new Point(_runButton.Right + 6, btnTop);
+            _clearButton.Click += ClearButton_Click;
+            this.Controls.Add(_clearButton);
 
-            // clear button to clear canvas and textbox
-            clearButton = new Button();
-            clearButton.Text = "Clear";
-            clearButton.Size = new Size(80, 30); 
-            clearButton.Left = runButton.Right + 10; 
-            clearButton.Top = commandBox.Bottom + 10; 
-            clearButton.Click += ClearButton_Click; 
-            this.Controls.Add(clearButton);
+            _aboutButton = new Button();
+            _aboutButton.Text = "About";
+            _aboutButton.Size = new Size(75, 28);
+            _aboutButton.Location = new Point(_clearButton.Right + 6, btnTop);
+            _aboutButton.Click += AboutButton_Click;
+            this.Controls.Add(_aboutButton);
 
-            //about button to show about information
-            aboutButton = new Button();
-            aboutButton.Text = "About";
-            aboutButton.Size = new Size(80, 30); 
-            aboutButton.Left = clearButton.Right + 10; 
-            aboutButton.Top = commandBox.Bottom + 10; 
-            aboutButton.Click += AboutButton_Click; 
-            this.Controls.Add(aboutButton);
+            // ── Row 2 buttons: Undo | Redo ────────────────────────────────────
+            int row2Top = _runButton.Bottom + 6;
 
-            //debug textbox to show debug messages
-            debugBox = new TextBox();
-            debugBox.Multiline = true;
-            debugBox.Size = new Size(250, 200); 
-            debugBox.Left = 10; 
-            debugBox.Top = aboutButton.Bottom + 10; 
-            debugBox.ScrollBars = ScrollBars.Vertical; 
-            debugBox.Font = new Font("Arial", 9); 
-            debugBox.ReadOnly = true; 
-            this.Controls.Add(debugBox); 
+            _undoButton = new Button();
+            _undoButton.Text = "Undo";
+            _undoButton.Size = new Size(75, 28);
+            _undoButton.Location = new Point(10, row2Top);
+            _undoButton.Click += UndoButton_Click;
+            this.Controls.Add(_undoButton);
 
+            _redoButton = new Button();
+            _redoButton.Text = "Redo";
+            _redoButton.Size = new Size(75, 28);
+            _redoButton.Location = new Point(_undoButton.Right + 6, row2Top);
+            _redoButton.Click += RedoButton_Click;
+            this.Controls.Add(_redoButton);
 
-            // form properties
-            this.Text = "Baridule BOOSE App - Benita's Canvas";
-            this.BackColor = Color.LightBlue; 
-            this.ClientSize = new Size(900, 550); 
+            // ── Debug output box ──────────────────────────────────────────────
+            _debugBox = new TextBox();
+            _debugBox.Multiline = true;
+            _debugBox.Size = new Size(255, 160);
+            _debugBox.Location = new Point(10, _undoButton.Bottom + 8);
+            _debugBox.ScrollBars = ScrollBars.Vertical;
+            _debugBox.Font = new Font("Arial", 9);
+            _debugBox.ReadOnly = true;
+            this.Controls.Add(_debugBox);
 
-            this.Paint += Form1_Paint;   
-
+            // ── Form properties ───────────────────────────────────────────────
+            this.Text = "Baridule BOOSE App — Benita's Canvas";
+            this.BackColor = Color.LightBlue;
+            this.ClientSize = new Size(940, 580);
+            this.Paint += Form1_Paint;
         }
 
-        /// <summary>
-        /// about button (shows about information)
-        /// </summary>
-        /// <param name="sender">The about button that raised the event </param>
-        /// <param name="e">Standard click event data </param>
-        private void AboutButton_Click(object? sender, EventArgs e)
-        {
-            string info = AboutBOOSE.about();
-            DebugLog("About information displayed.");
-            MessageBox.Show(AboutBOOSE.about(), "About Baridule BOOSE");
-        }
+        // ── Button handlers ───────────────────────────────────────────────────
 
         /// <summary>
-        ///  clear button (clears canvas and textbox)
+        /// Parses and runs the BOOSE program typed in the command box.
+        /// A fresh AppStoredProgram is created each run so stale state is cleared.
+        /// CommandHistory is also cleared before each run.
         /// </summary>
-        /// <param name="sender">The clear button that raised the event </param>
-        /// <param name="e">Standard click event data </param>
-        private void ClearButton_Click(object? sender, EventArgs e)
-        {
-            canvas.ClearCanvas();          
-            commandBox.Text = "";
-
-            Program = new AppStoredProgram(canvas); 
-            BaseParser = new Parser(Factory, Program); 
-            Parser = new AppParser(BaseParser);
-
-            DebugLog("Canvas and command box cleared.");
-            this.Invalidate(); 
-
-        }
-
-
-        /// <summary>
-        ///  run button (parses and runs commands)
-        /// </summary>
-        /// <param name="sender">The run button that raised the event </param>
-        /// <param name="e">Standard click event data </param>
-       private void RunButton_Click(object? sender, EventArgs e) // this is the event handler for button click
+        private void RunButton_Click(object sender, EventArgs e)
         {
             try
             {
-                DebugLog("Running commands...");
+                string raw = _commandBox.Text;
 
-                DebugLog("Parsing commands...");
-                Parser.ParseProgram(commandBox.Text); 
+                // Strip non-printable ASCII characters that can come from copy-paste
+                string clean = System.Text.RegularExpressions.Regex
+                    .Replace(raw, @"[^\u0020-\u007E\r\n]", "");
 
-                DebugLog("Running program");
-                Program.Run(); 
+                if (string.IsNullOrWhiteSpace(clean)) return;
 
+                // Fresh BOOSE stack every run to avoid stale state
+                _program = new AppStoredProgram(_canvas);
+                _baseParser = new Parser(_factory, _program);
+                _parser = new AppParser(_baseParser);
 
-                DebugLog("Program has executed successfully.");
+                // Clear undo/redo history for the new run
+                CommandHistory.Instance.Clear();
 
-                this.Invalidate(); 
+                _parser.ParseProgram(clean);
+                _program.Run();
+
+                DebugLog("Program ran successfully.");
+                this.Invalidate();
             }
-
             catch (Exception ex)
-            { 
-
-                MessageBox.Show("Error: " + ex.Message, "Command Execution Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-
-        }
-
-        /// <summary>
-        /// method to log debug messages to the debug textbox
-        /// </summary>
-        /// <param name="message">Status note to show user </param>
-        private void DebugLogToBox(string message)
-        {
-            debugBox.AppendText(message + Environment.NewLine);
-        }
-
-        /// <summary>
-        /// logs debug messages to both output window and debug textbox
-        /// </summary>
-        /// <param name="message">Status note to show user </param>
-        private void DebugLog(string message)
             {
-            Debug.WriteLine(message); 
-            DebugLogToBox(message); 
+                MessageBox.Show("Error: " + ex.Message, "BOOSE Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         /// <summary>
-        /// paint event handler to draw the canvas bitmap on the form
+        /// Clears the canvas and command box.
+        /// The canvas clear is routed through CommandHistory so it can be undone.
         /// </summary>
-        /// <param name="sender">The form receiving the paint event </param>
-        /// <param name="e">Paint event data </param>
+        private void ClearButton_Click(object sender, EventArgs e)
+        {
+            // Execute the clear through CommandHistory so Undo restores the drawing
+            CommandHistory.Instance.Execute(new ClearCanvasCommand(_canvas));
+
+            _commandBox.Text = "";
+
+            // Reset the BOOSE stack
+            _program = new AppStoredProgram(_canvas);
+            _baseParser = new Parser(_factory, _program);
+            _parser = new AppParser(_baseParser);
+
+            DebugLog("Canvas cleared. (Undo to restore)");
+            this.Invalidate();
+        }
+
+        /// <summary>
+        /// Undoes the most recent undoable action (e.g. a canvas clear).
+        /// </summary>
+        private void UndoButton_Click(object sender, EventArgs e)
+        {
+            if (CommandHistory.Instance.CanUndo)
+            {
+                CommandHistory.Instance.Undo();
+                DebugLog("Undo performed.");
+                this.Invalidate();
+            }
+            else
+            {
+                DebugLog("Nothing to undo.");
+            }
+        }
+
+        /// <summary>
+        /// Re-executes the most recently undone action.
+        /// </summary>
+        private void RedoButton_Click(object sender, EventArgs e)
+        {
+            if (CommandHistory.Instance.CanRedo)
+            {
+                CommandHistory.Instance.Redo();
+                DebugLog("Redo performed.");
+                this.Invalidate();
+            }
+            else
+            {
+                DebugLog("Nothing to redo.");
+            }
+        }
+
+        /// <summary>
+        /// Displays the BOOSE about information in a message box.
+        /// </summary>
+        private void AboutButton_Click(object sender, EventArgs e)
+        {
+            DebugLog("About displayed.");
+            MessageBox.Show(AboutBOOSE.about(), "About Baridule BOOSE",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        // ── Paint and helpers ─────────────────────────────────────────────────
+
+        /// <summary>
+        /// Draws the canvas bitmap onto the right side of the form.
+        /// </summary>
         private void Form1_Paint(object sender, PaintEventArgs e)
         {
-            Graphics g = e.Graphics; 
-            Bitmap bitmap = (Bitmap)canvas.getBitmap(); 
-
-            g.DrawImage(bitmap, 280, 10); 
-
-
+            Bitmap bitmap = (Bitmap)_canvas.getBitmap();
+            e.Graphics.DrawImage(bitmap, 280, 10);
         }
+
+        /// <summary>Writes a message to both the debug output window and the debug text box.</summary>
+        private void DebugLog(string message)
+        {
+            Debug.WriteLine(message);
+            _debugBox.AppendText(message + Environment.NewLine);
+        }
+
+        private void Form1_Load(object sender, EventArgs e) { }
     }
 }
-

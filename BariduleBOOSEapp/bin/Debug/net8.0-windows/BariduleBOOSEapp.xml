@@ -1,0 +1,827 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>BariduleBOOSEapp</name>
+    </assembly>
+    <members>
+        <member name="T:BariduleBOOSEapp.AppParser">
+             <summary>
+             Wraps the BOOSE parser to clean and normalise script text before parsing.
+            
+             What it does:
+               1. Removes teacher guide lines that start with '*'.
+               2. Normalises spaced end-tokens to single words:
+                    "end if"     → "endif"
+                    "end while"  → "endwhile"
+                    "end for"    → "endfor"
+                    "end method" → "endmethod"
+               3. Strips non-ASCII characters that can creep in from copy-paste.
+             </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.AppParser.#ctor(BOOSE.IParser)">
+            <summary>
+            Creates an AppParser that delegates to the given BOOSE parser.
+            </summary>
+            <param name="innerParser">The real BOOSE Parser instance.</param>
+            <exception cref="T:System.ArgumentNullException">Thrown if innerParser is null.</exception>
+        </member>
+        <member name="M:BariduleBOOSEapp.AppParser.ParseProgram(System.String)">
+            <summary>
+            Cleans the raw script text then delegates to the inner BOOSE parser.
+            </summary>
+            <param name="rawScript">Text typed by the user in the command box.</param>
+        </member>
+        <member name="M:BariduleBOOSEapp.AppParser.Clean(System.String)">
+            <summary>
+            Removes comment lines and normalises end-tokens.
+            </summary>
+            <param name="rawScript">Raw script text from the UI.</param>
+            <returns>Cleaned script ready for the BOOSE parser.</returns>
+        </member>
+        <member name="T:BariduleBOOSEapp.AppStoredProgram">
+             <summary>
+             Replaces BOOSE's restricted StoredProgram with a fully unrestricted version.
+            
+             For the APP: BOOSE's parser stores commands in its own internal ArrayList.
+               Run() uses reflection to find and copy that ArrayList, then executes
+               with our own counter so control-flow (while/for/if/call) can jump.
+            
+             For UNIT TESTS: commands are added directly via our Add() method.
+               A static ProgramLookup dictionary maps each command to its program
+               so Execute() can always find its AppStoredProgram.
+             </summary>
+        </member>
+        <member name="F:BariduleBOOSEapp.AppStoredProgram.ProgramLookup">
+            <summary>Maps any ICommand to its owning AppStoredProgram.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.AppStoredProgram.Add(BOOSE.ICommand)">
+            <summary>
+            Adds a command directly — used by unit tests.
+            Registers in ProgramLookup so Execute() can always find its program.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.AppStoredProgram.GetFor(BOOSE.ICommand)">
+            <summary>
+            Lets commands retrieve their AppStoredProgram via the static lookup.
+            Falls back to casting command.Program if not in the lookup.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.AppStoredProgram.Run">
+             <summary>
+             Runs the program with our own counter-based loop.
+            
+             APP PATH: clears _commands and reloads from BOOSE's internal ArrayList
+               (the parser stores commands there via base.Add which we can't intercept).
+               Each loaded command is registered in ProgramLookup.
+            
+             TEST PATH: _commands is already populated by our Add() calls.
+               We still reload to ensure ProgramLookup is up to date.
+             </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.AppStoredProgram.LoadCommandsFromBase">
+            <summary>
+            Searches BOOSE's StoredProgram fields for an ArrayList containing ICommand objects.
+            Returns the found commands, or an empty list if none found.
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.ArrayUnrestricted">
+            <summary>
+            Declares an array variable in a BOOSE script.
+            Syntax:  array type name size
+            Examples:
+              array int scores 10
+              array real temps 5
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.BenitaAppCanvas">
+            <summary>
+            Bitmap-backed drawing surface used by the BOOSE commands.
+            Keeps a pen position(X/Y) and draws outline shapes onto an in-memory bitmap.
+            </summary>
+        </member>
+        <member name="F:BariduleBOOSEapp.BenitaAppCanvas.CanvasBitmap">
+            <summary>
+            Bitmap that all drawings go onto
+            </summary>      
+        </member>
+        <member name="F:BariduleBOOSEapp.BenitaAppCanvas.g">
+            <summary>
+            graphics object for drawing
+            </summary>
+        </member>
+        <member name="F:BariduleBOOSEapp.BenitaAppCanvas.xPos">
+            <summary>
+            pen position variables
+            </summary>
+        </member>
+        <member name="F:BariduleBOOSEapp.BenitaAppCanvas.yPos">
+            <summary>
+            pen position variables
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.BenitaAppCanvas.#ctor(System.Int32,System.Int32)">
+            <summary>
+            This creates a new canvas of give pixel size which starts with pen at (0,0),chosen pen color is purple and white background
+            </summary>
+            <param name="xsize">bitmap width in pixels</param>
+            <param name="ysize">bitmap height in pixels</param>
+        </member>
+        <member name="P:BariduleBOOSEapp.BenitaAppCanvas.Xpos">
+            <summary>
+             Current pen X coordinate
+            </summary>
+        </member>
+        <member name="P:BariduleBOOSEapp.BenitaAppCanvas.Ypos">
+            <summary>
+            Current pen Y coordinate
+            </summary>
+        </member>
+        <member name="P:BariduleBOOSEapp.BenitaAppCanvas.Pen">
+            <summary>
+            Pen used for drawing
+            </summary>
+        </member>
+        <member name="P:BariduleBOOSEapp.BenitaAppCanvas.PenColour">
+            <summary>
+            Get or set the pen colour using RGB array(0-255) each
+            </summary>
+            <exception cref="T:System.ArgumentException">
+            Thrown if the value is not a 3 element integer array representing RGB
+            </exception>
+        </member>
+        <member name="M:BariduleBOOSEapp.BenitaAppCanvas.Circle(System.Int32,System.Boolean)">
+            <summary>
+            This method draws a circle that accepts radius(filled is required by ICanvas but ignored(outline only)
+            </summary>
+            <param name="radius">radius of the circle in pixels</param>
+            <param name="filled">ignored</param>
+        </member>
+        <member name="M:BariduleBOOSEapp.BenitaAppCanvas.Rect(System.Int32,System.Int32,System.Boolean)">
+            <summary>
+            This method draw a rectangle that accepts width and height(filled required by Icanvas but is ignored(outline only)
+            </summary>
+            <param name="width">width of the the rectangle in pixels</param>
+            <param name="height">height of the rectangle in pixels</param>
+            <param name="filled">ignored</param>
+        </member>
+        <member name="M:BariduleBOOSEapp.BenitaAppCanvas.Tri(System.Int32,System.Int32,System.Boolean)">
+            <summary>
+            This method draws a triangle that accepts width, height (filled is required by Icanvas but ignored(outline only)
+            </summary>
+            <param name="width">width of the triangle in pixels</param>
+            <param name="height">height of the triangle in pixels</param>
+            <param name="filled">ignored</param>
+        </member>
+        <member name="M:BariduleBOOSEapp.BenitaAppCanvas.Clear">
+            <summary>
+            This method clears the background to white keeping pens current position
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.BenitaAppCanvas.DrawTo(System.Int32,System.Int32)">
+            <summary>
+            This draws a line to (x,y) and updates pen position
+            </summary>
+            <param name="x">Destination X pixels</param>
+            <param name="y">Destination Y pixels</param>
+        </member>
+        <member name="M:BariduleBOOSEapp.BenitaAppCanvas.getBitmap">
+            <summary>
+            This method returns the bitmap so the form can paint it
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:BariduleBOOSEapp.BenitaAppCanvas.MoveTo(System.Int32,System.Int32)">
+            <summary>
+            This method moves the pen to (x,y) without drawing
+            </summary>
+            <param name="x">New X pixels</param>
+            <param name="y">New Y pixels</param>
+        </member>
+        <member name="M:BariduleBOOSEapp.BenitaAppCanvas.Reset">
+            <summary>
+            resets the pen position to (0,0)
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.BenitaAppCanvas.Set(System.Int32,System.Int32)">
+            <summary>
+            This method resizes the bitmap: recreates the bitmap, clear to white, and  reset the pen to (0,0).
+            </summary>
+            <param name="width">New bitmap width in pixels</param>
+            <param name="height">New bitmap height in pixels</param>
+        </member>
+        <member name="M:BariduleBOOSEapp.BenitaAppCanvas.SetColour(System.Int32,System.Int32,System.Int32)">
+            <summary>
+            This method sets pen colour method using RGB values (each 0-255)
+            </summary>
+            <param name="red">Red component 0-255</param>
+            <param name="green">Green component 0-255</param>
+            <param name="blue">Blue component 0-255</param>
+        </member>
+        <member name="M:BariduleBOOSEapp.BenitaAppCanvas.Tri(System.Int32,System.Int32)">
+            <summary>
+            overloaded triangle method without filled parameter
+            </summary>
+            <param name="width">width of the triangle in pixels</param>
+            <param name="height"> height of the triangle in pixels</param>
+        </member>
+        <member name="M:BariduleBOOSEapp.BenitaAppCanvas.Rect(System.Int32,System.Int32)">
+            <summary>
+            overloaded rectangle method without filled parameter
+            </summary>
+            <param name="width">width of the rectangle in pixels</param>
+            <param name="height">height of the rectangle in pixels</param>
+        </member>
+        <member name="M:BariduleBOOSEapp.BenitaAppCanvas.Circle(System.Int32)">
+            <summary>
+            overloaded circle method without filled parameter
+            </summary>
+            <param name="radius">radius of the circle in pixels</param>
+        </member>
+        <member name="M:BariduleBOOSEapp.BenitaAppCanvas.WriteText(System.String)">
+            <summary>
+            // This method writes text onto the canvas at the current pen position using the current pen colour
+            </summary>
+            <param name="text">The text to write</param>
+        </member>
+        <member name="M:BariduleBOOSEapp.BenitaAppCanvas.ClearCanvas">
+            <summary>
+             This clears canvas to white and resets pen position (0,0)
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.BenitaAppCommandFactory">
+             <summary>
+             Custom command factory for the Baridule BOOSE application.
+             Implements the Factory Design Pattern — the sole responsibility of this
+             class is to decide which concrete command object to create for a given keyword.
+            
+             All application-specific commands are registered here.
+             If a keyword is not recognised it falls through to the BOOSE base factory
+             so built-in BOOSE commands (drawto, etc.) still work.
+             </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.BenitaAppCommandFactory.MakeCommand(System.String)">
+            <summary>
+            Creates and returns the correct ICommand object for the given keyword.
+            </summary>
+            <param name="commandType">Keyword from the BOOSE script (case-insensitive).</param>
+            <returns>A new command object ready for Compile() and Execute().</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when commandType is null.</exception>
+        </member>
+        <member name="T:BariduleBOOSEapp.BoolUnrestricted">
+            <summary>
+            Declares or updates a boolean variable in a BOOSE script.
+            Syntax:  bool name = true/false/expression
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.CallCommand">
+            <summary>
+            Calls a user-defined method by name.
+            Syntax:  call methodName
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.Circleunrestricted">
+            <summary>
+            Draws a circle at the current pen position.
+            Syntax:  circle radius
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.ClearCanvasCommand">
+             <summary>
+             A concrete undoable command that clears the drawing canvas.
+             This is the Command Design Pattern's Concrete Command role.
+            
+             Before clearing, it saves a snapshot of the current bitmap so
+             that Undo() can restore the canvas to exactly what it looked like before.
+             </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.ClearCanvasCommand.Execute">
+            <summary>Saves a snapshot then clears the canvas to white.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.ClearCanvasCommand.Undo">
+            <summary>Restores the canvas from the saved snapshot.</summary>
+        </member>
+        <member name="P:BariduleBOOSEapp.ClearCanvasCommand.CanUndo">
+            <inheritdoc/>
+        </member>
+        <member name="M:BariduleBOOSEapp.ClearCanvasCommand.Set(BOOSE.StoredProgram,System.String)">
+            <summary>Required by BOOSE ICommand — wires this command to the program.</summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.CommandHistory">
+             <summary>
+             Implements the Command Design Pattern's Invoker role.
+            
+             Maintains an undo stack and a redo stack of IUndoableCommand objects.
+             The Form calls Execute(), Undo(), and Redo() on this class — it never
+             calls command.Execute() or command.Undo() directly.
+            
+             Also uses the Singleton pattern so there is exactly one shared history
+             for the whole application. Access it via CommandHistory.Instance.
+             </summary>
+        </member>
+        <member name="P:BariduleBOOSEapp.CommandHistory.Instance">
+            <summary>Gets the single application-wide CommandHistory instance.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.CommandHistory.Clear">
+            <summary>
+            Clears both undo and redo stacks.
+            Call this before running a new BOOSE program so stale history is removed.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.CommandHistory.Execute(BariduleBOOSEapp.IUndoableCommand)">
+            <summary>
+            Executes an undoable command and records it on the undo stack.
+            Clears the redo stack because a new action invalidates any future redo steps.
+            </summary>
+            <param name="command">Command to execute and record.</param>
+        </member>
+        <member name="M:BariduleBOOSEapp.CommandHistory.Undo">
+            <summary>
+            Undoes the most recently executed command and moves it to the redo stack.
+            Does nothing if there is nothing to undo.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.CommandHistory.Redo">
+            <summary>
+            Re-executes the most recently undone command.
+            Does nothing if there is nothing to redo.
+            </summary>
+        </member>
+        <member name="P:BariduleBOOSEapp.CommandHistory.CanUndo">
+            <summary>True when there is at least one command that can be undone.</summary>
+        </member>
+        <member name="P:BariduleBOOSEapp.CommandHistory.CanRedo">
+            <summary>True when there is at least one command that can be redone.</summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.ElseUnrestricted">
+             <summary>
+             Marks the ELSE branch of an IF block.
+            
+             If execution reaches this command it means the IF condition was TRUE
+             and the true-branch has just finished running.
+             ElseUnrestricted therefore jumps Counter past the matching endif
+             so the false-branch (else body) is skipped.
+             </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.ElseUnrestricted.CheckParameters(System.String[])">
+            <summary>No parameters required.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.ElseUnrestricted.Compile">
+            <summary>Nothing to compile.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.ElseUnrestricted.Execute">
+            <summary>
+            Skips the else body by jumping Counter past the matching endif.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.ElseUnrestricted.FindMatchingEndIf(System.Int32,System.Collections.Generic.IReadOnlyList{BOOSE.ICommand})">
+            <summary>
+            Scans forward from startIndex to find the endif that closes this else.
+            Handles nesting by tracking depth.
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.EndForUnrestricted">
+            <summary>
+            Marks the end of a FOR loop block.
+            Increments the loop variable by the step value, then jumps
+            the program counter back to the matching ForUnrestricted so
+            its condition is re-evaluated.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.EndForUnrestricted.CheckParameters(System.String[])">
+            <summary>No parameters required.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.EndForUnrestricted.Compile">
+            <summary>Nothing to compile.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.EndForUnrestricted.Execute">
+            <summary>
+            Increments the loop variable then jumps back to the matching for.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.EndForUnrestricted.FindMatchingFor(System.Int32,System.Collections.Generic.IReadOnlyList{BOOSE.ICommand})">
+            <summary>Scans backward to find the opening for for this endfor.</summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.EndIfUnrestricted">
+            <summary>
+            Marks the end of an IF or IF/ELSE block.
+            No special action is needed here — execution simply continues
+            to the next instruction naturally.
+            The class must exist so IfUnrestricted and ElseUnrestricted
+            can identify it by type when scanning the command list.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.EndIfUnrestricted.CheckParameters(System.String[])">
+            <summary>No parameters required.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.EndIfUnrestricted.Compile">
+            <summary>Nothing to compile.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.EndIfUnrestricted.Execute">
+            <summary>Does nothing — execution continues to the next command.</summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.EndMethodCommand">
+             <summary>
+             Marks the end of a method body.
+            
+             When execution reaches endmethod it pops the return address from
+             AppStoredProgram's call stack and sets Counter to that address,
+             returning control to the instruction after the matching call.
+            
+             If execution reaches endmethod without a prior call (i.e. the
+             program fell through into a method body), an exception is thrown.
+             </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.EndMethodCommand.CheckParameters(System.String[])">
+            <summary>No parameters required.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.EndMethodCommand.Compile">
+            <summary>Nothing to compile.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.EndMethodCommand.Execute">
+            <summary>
+            Pops the return address from the call stack and jumps Counter there.
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.EndWhileUnrestricted">
+            <summary>
+            Marks the end of a WHILE loop block.
+            On execution it jumps the program counter back to the matching
+            WhileUnrestricted so its condition is re-evaluated.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.EndWhileUnrestricted.CheckParameters(System.String[])">
+            <summary>No parameters required.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.EndWhileUnrestricted.Compile">
+            <summary>Nothing to compile.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.EndWhileUnrestricted.Execute">
+            <summary>
+            Jumps the program counter back to the matching while command.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.EndWhileUnrestricted.FindMatchingWhile(System.Int32,System.Collections.Generic.IReadOnlyList{BOOSE.ICommand})">
+            <summary>
+            Scans backward to find the opening while for this endwhile.
+            Handles nested loops by tracking depth.
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.Form1">
+             <summary>
+             Main WinForms window for the Baridule BOOSE Application.
+            
+             Layout:
+               Left panel  — command text box, Run / Clear / About / Undo / Redo buttons, debug output box.
+               Right panel — the BenitaAppCanvas drawing area.
+            
+             Component 2 additions:
+               - Undo and Redo buttons wired to CommandHistory (Command Design Pattern).
+               - Clear button now executes a ClearCanvasCommand through CommandHistory
+                 so the clear can be undone.
+             </summary>
+        </member>
+        <member name="F:BariduleBOOSEapp.Form1._canvas">
+            <summary>The drawing surface all BOOSE commands render onto.</summary>
+        </member>
+        <member name="F:BariduleBOOSEapp.Form1._factory">
+            <summary>Factory that maps keywords to command objects (Factory Pattern).</summary>
+        </member>
+        <member name="F:BariduleBOOSEapp.Form1._program">
+            <summary>Holds parsed commands and runs them.</summary>
+        </member>
+        <member name="F:BariduleBOOSEapp.Form1._baseParser">
+            <summary>Inner BOOSE parser instance.</summary>
+        </member>
+        <member name="F:BariduleBOOSEapp.Form1._parser">
+            <summary>Wrapper that cleans script text before passing to BOOSE parser.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.Form1.#ctor">
+            <summary>
+            Initialises the form, the BOOSE components, and all UI controls.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.Form1.RunButton_Click(System.Object,System.EventArgs)">
+            <summary>
+            Parses and runs the BOOSE program typed in the command box.
+            A fresh AppStoredProgram is created each run so stale state is cleared.
+            CommandHistory is also cleared before each run.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.Form1.ClearButton_Click(System.Object,System.EventArgs)">
+            <summary>
+            Clears the canvas and command box.
+            The canvas clear is routed through CommandHistory so it can be undone.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.Form1.UndoButton_Click(System.Object,System.EventArgs)">
+            <summary>
+            Undoes the most recent undoable action (e.g. a canvas clear).
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.Form1.RedoButton_Click(System.Object,System.EventArgs)">
+            <summary>
+            Re-executes the most recently undone action.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.Form1.AboutButton_Click(System.Object,System.EventArgs)">
+            <summary>
+            Displays the BOOSE about information in a message box.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.Form1.Form1_Paint(System.Object,System.Windows.Forms.PaintEventArgs)">
+            <summary>
+            Draws the canvas bitmap onto the right side of the form.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.Form1.DebugLog(System.String)">
+            <summary>Writes a message to both the debug output window and the debug text box.</summary>
+        </member>
+        <member name="F:BariduleBOOSEapp.Form1.components">
+            <summary>
+            Required designer variable.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.Form1.Dispose(System.Boolean)">
+            <summary>
+            Clean up any resources being used.
+            </summary>
+            <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        </member>
+        <member name="M:BariduleBOOSEapp.Form1.InitializeComponent">
+            <summary>
+            Required method for Designer support - do not modify
+            the contents of this method with the code editor.
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.ForUnrestricted">
+            <summary>
+            Implements an unrestricted FOR loop for BOOSE scripts.
+            Syntax:
+              for varName = start to end
+              for varName = start to end step stepValue
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.ForUnrestricted.Compile">
+            <summary>Parses: varName = startVal to endVal [step stepVal]</summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.IAppCommand">
+            <summary>
+            Base interface for all custom BOOSE commands in this application.
+            Extends the BOOSE ICommand interface so every custom command shares
+            a common contract and can be used wherever ICommand is expected.
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.IExecutionContext">
+             <summary>
+             Provides the execution-control features needed by control-flow commands.
+             Implemented by AppStoredProgram.
+            
+             Control-flow commands (while, for, if, call) use this interface to:
+               - Read and set the program counter (Counter) to jump to different instructions.
+               - Scan the Commands list to find matching end-tokens (endwhile, endfor, etc.).
+               - Register and call user-defined methods.
+             </summary>
+        </member>
+        <member name="P:BariduleBOOSEapp.IExecutionContext.Counter">
+            <summary>
+            The current program counter.
+            AppStoredProgram.Run() pre-increments this before each Execute(),
+            so setting Counter = N causes Commands[N] to execute next.
+            </summary>
+        </member>
+        <member name="P:BariduleBOOSEapp.IExecutionContext.Commands">
+            <summary>Read-only list of all stored commands, used to scan for matching tokens.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.IExecutionContext.RegisterMethod(System.String,System.Int32)">
+            <summary>Registers a named method at a specific command-list index.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.IExecutionContext.GetMethodIndex(System.String)">
+            <summary>Returns the start index of a named method, or -1 if not found.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.IExecutionContext.PushCallStack(System.Int32)">
+            <summary>Pushes a return address onto the method call stack.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.IExecutionContext.PopCallStack">
+            <summary>Pops and returns the top return address from the call stack.</summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.IfUnrestricted">
+             <summary>
+             Implements an IF conditional block for BOOSE scripts.
+             Syntax:
+               if condition
+                 ... body ...
+               endif
+            
+               if condition
+                 ...
+               else
+                 ...
+               endif
+             </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.IntUnrestricted">
+             <summary>
+             Declares or updates an integer variable in a BOOSE script.
+            
+             Syntax:
+               int name = value
+               int name = expression
+               int name = otherVariable
+            
+             Examples:
+               int count = 0
+               int count = count + 1
+               int x = y
+             </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.IntUnrestricted.CheckParameters(System.String[])">
+            <summary>No strict validation — errors are caught in Execute.</summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.IntUnrestricted.Compile">
+            <summary>
+            Parses the variable name and value from ParameterList (the raw string).
+            Format expected: "name = value"
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.IntUnrestricted.Execute">
+            <summary>
+            Resolves the value at runtime (literal, variable name, or expression)
+            and stores the result as an int inside AppStoredProgram.
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.IUndoableCommand">
+             <summary>
+             Extends BOOSE's ICommand with Undo/Redo capability.
+             This is the core of the Command Design Pattern implemented in this project.
+            
+             Any command whose effect can be reversed should implement this interface.
+             The CommandHistory class (the Invoker) stores these and calls Undo/Redo
+             when the user clicks the Undo or Redo buttons.
+             </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.IUndoableCommand.Undo">
+            <summary>Reverses the effect of the most recent Execute() call.</summary>
+        </member>
+        <member name="P:BariduleBOOSEapp.IUndoableCommand.CanUndo">
+            <summary>True if this command currently holds state that can be undone.</summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.IVariableStore">
+            <summary>
+            Defines the contract for storing and resolving BOOSE variables.
+            Implemented by AppStoredProgram.
+            Having this as an interface means unit tests and other classes
+            can depend on the abstraction rather than the concrete class.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.IVariableStore.VariableExists(System.String)">
+            <summary>Returns true if a variable with the given name has been declared.</summary>
+            <param name="name">Variable name (case-insensitive).</param>
+        </member>
+        <member name="M:BariduleBOOSEapp.IVariableStore.GetVarValue(System.String)">
+            <summary>Returns the current value of a variable as a string.</summary>
+            <param name="name">Variable name.</param>
+        </member>
+        <member name="M:BariduleBOOSEapp.IVariableStore.SetVar(System.String,System.Object)">
+            <summary>Creates or updates a variable with the given value.</summary>
+            <param name="name">Variable name.</param>
+            <param name="value">Value to store (int, double, bool, int[], double[]).</param>
+        </member>
+        <member name="M:BariduleBOOSEapp.IVariableStore.ResolveInt(System.String)">
+            <summary>
+            Resolves a token to an integer at runtime.
+            Accepts: a plain integer literal, a variable name, or an expression.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.IVariableStore.ResolveDouble(System.String)">
+            <summary>
+            Resolves a token to a double at runtime.
+            Accepts: a plain double literal, a variable name, or an expression.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.IVariableStore.EvaluateCondition(System.String)">
+            <summary>Evaluates a condition expression and returns a bool result.</summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.MethodCommand">
+            <summary>
+            Defines a named method block in a BOOSE script.
+            Syntax:
+              method methodName
+                ... body ...
+              endmethod
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.MoveTounrestricted">
+             <summary>
+             Moves the pen to an absolute position without drawing.
+             Syntax:  moveto x y
+            
+             x and y can be literals, variable names, or expressions.
+             Examples:
+               moveto 100 200
+               moveto xPos yPos
+               moveto i * 50 100
+             </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.Program.Main">
+            <summary>
+             The main entry point for the application.
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.RealUnrestricted">
+            <summary>
+            Declares or updates a real (double) variable in a BOOSE script.
+            Syntax:  real name = value
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.Rectunrestricted">
+            <summary>
+            Draws a rectangle at the current pen position.
+            Syntax:  rect width height
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.SetPenColourCommand">
+            <summary>
+            Command for <c>setpencolour</c> which sets the pen colour using 3 integer parameters for r,g,b values.
+            </summary>
+            <remarsk>
+            Expects exactly three integer parameters: red, green, blue values (0-255).
+            </remarsk>  
+        </member>
+        <member name="M:BariduleBOOSEapp.SetPenColourCommand.Execute">
+            <summary>
+            Applies the pen colour to the canvas using the three integer parameters/>.
+            </summary>
+            <exception cref="T:BOOSE.BOOSEException"> Ensures user enters 3 integers</exception>
+        </member>
+        <member name="T:BariduleBOOSEapp.TriCommand">
+            <summary>
+            Command for drawing a triangle on the BenitaAppCanvas with given width and height.
+            </summary>
+            <remarks>
+            Expects exactly two integer parameters: width and height.
+            </remarks>
+        </member>
+        <member name="M:BariduleBOOSEapp.TriCommand.#ctor">
+            <summary>
+            Constructor for TriCommand
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.TriCommand.Execute">
+            <summary>
+            Reads <c>w</c> and <c>h</c> parameters and draws a triangle on the canvas.
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.Triunrestricted">
+            <summary>
+            Draws a triangle at the current pen position.
+            Syntax:  tri width height
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.WhileUnrestricted">
+            <summary>
+            Implements an unrestricted WHILE loop for BOOSE scripts.
+            Syntax:
+              while condition
+                ... body ...
+              endwhile
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.WriteTextCommand">
+            <summary>
+            This handler implements the WRITE command for writing text on the BenitaAppCanvas at the given pen position.
+            </summary>
+        </member>
+        <member name="F:BariduleBOOSEapp.WriteTextCommand.textToWrite">
+            <summary>
+            Text to write on the canvas(without quotes)
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.WriteTextCommand.CheckParameters(System.String[])">
+            <summary>
+            This method expects exactly one parameter: the text to write, enclosed in double quotes.
+            </summary>
+            <param name="parameters"> Raw parser args:exactly one item required</param>
+            <exception cref="T:BOOSE.BOOSEException">Thrown if missing or enclosed in double quotes.</exception>
+        </member>
+        <member name="M:BariduleBOOSEapp.WriteTextCommand.Execute">
+            <summary>
+            Renders the text on BenitaAppCanvas and logs it to debug output.
+            </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.ApplicationConfiguration">
+            <summary>
+             Bootstrap the application configuration.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.ApplicationConfiguration.Initialize">
+            <summary>
+             Bootstrap the application as follows:
+             <code>
+             global::System.Windows.Forms.Application.EnableVisualStyles();
+             global::System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(false);
+             global::System.Windows.Forms.Application.SetHighDpiMode(HighDpiMode.SystemAware);
+            </code>
+            </summary>
+        </member>
+    </members>
+</doc>

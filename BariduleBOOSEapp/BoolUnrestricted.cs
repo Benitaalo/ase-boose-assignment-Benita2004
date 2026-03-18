@@ -1,72 +1,42 @@
-﻿using BOOSE;
+using BOOSE;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System;
-
 
 namespace BariduleBOOSEapp
 {
     /// <summary>
-    /// Unrestricted BOOL variable declaration command.
-    /// Example usage in script:
-    /// bool test = control less than 10
-    /// bool flag = true
+    /// Declares or updates a boolean variable in a BOOSE script.
+    /// Syntax:  bool name = true/false/expression
     /// </summary>
-    public class BoolUnrestricted : Command, ICommand
+    public class BoolUnrestricted : Command, IAppCommand
     {
-        /// <summary>
-        /// Name of the variable being created.
-        /// </summary>
-        private string varName = "";
+        private string _varName   = "";
+        private string _valueText = "false";
 
-        /// <summary>
-        /// Text version of the value or expression.
-        /// </summary>
-        private string valueText = "false";
+        public override void CheckParameters(string[] parameterList) { }
 
-        /// <summary>
-        /// Reads the parsed parameters from the script line.
-        /// Expected format: bool name = value
-        /// </summary>
         public override void Compile()
         {
-            if (Parameters.Length >= 1)
-                varName = Parameters[0];
+            string raw = ParameterList?.Trim() ?? "";
+            int eqIndex = raw.IndexOf('=');
+            if (eqIndex < 0)
+                throw new CommandException("bool syntax:  bool name = value");
 
-            if (Parameters.Length >= 3 && Parameters[1] == "=")
-                valueText = Parameters[2];
+            _varName   = raw.Substring(0, eqIndex).Trim();
+            _valueText = raw.Substring(eqIndex + 1).Trim();
         }
 
-        /// <summary>
-        /// Executes the command and stores the boolean value
-        /// in the AppStoredProgram variable dictionary.
-        /// Supports expressions like: control less than 10
-        /// </summary>
         public override void Execute()
         {
-            AppStoredProgram program = (AppStoredProgram)Program;
+            var prog = AppStoredProgram.GetFor(this); if (prog == null)
+                throw new CommandException("BoolUnrestricted requires AppStoredProgram.");
 
             bool value;
-
-            if (program.IsExpression(valueText))
-                value = Convert.ToBoolean(program.EvaluateExpression(valueText));
+            if (bool.TryParse(_valueText, out bool lit))
+                value = lit;
             else
-                value = Convert.ToBoolean(valueText);
+                value = prog.EvaluateCondition(_valueText);
 
-            program.SetVar(varName, value);
-        }
-
-        /// <summary>
-        /// BOOSE requires this method for parameter checking.
-        /// I allow all parameters and handle errors during execution instead.
-        /// </summary>
-        /// <param name="parameters">Raw parameters from the parser.</param>
-        public override void CheckParameters(string[] parameters)
-        {
-            // No restrictions – handled later in Execute
+            prog.SetVar(_varName, value);
         }
     }
 }
