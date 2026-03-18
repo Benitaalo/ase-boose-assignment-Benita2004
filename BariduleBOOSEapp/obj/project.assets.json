@@ -14,11 +14,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\adami\\Downloads\\ase-boose-assignment-Benita2004-main (1)\\ase-boose-assignment-Benita2004-main\\BariduleBOOSEapp\\BariduleBOOSEapp.csproj",
+      "projectUniqueName": "C:\\Users\\adami\\Downloads\\BenitaFix\\BariduleBOOSEapp\\BariduleBOOSEapp.csproj",
       "projectName": "BariduleBOOSEapp",
-      "projectPath": "C:\\Users\\adami\\Downloads\\ase-boose-assignment-Benita2004-main (1)\\ase-boose-assignment-Benita2004-main\\BariduleBOOSEapp\\BariduleBOOSEapp.csproj",
+      "projectPath": "C:\\Users\\adami\\Downloads\\BenitaFix\\BariduleBOOSEapp\\BariduleBOOSEapp.csproj",
       "packagesPath": "C:\\Users\\adami\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\adami\\Downloads\\ase-boose-assignment-Benita2004-main (1)\\ase-boose-assignment-Benita2004-main\\BariduleBOOSEapp\\obj\\",
+      "outputPath": "C:\\Users\\adami\\Downloads\\BenitaFix\\BariduleBOOSEapp\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

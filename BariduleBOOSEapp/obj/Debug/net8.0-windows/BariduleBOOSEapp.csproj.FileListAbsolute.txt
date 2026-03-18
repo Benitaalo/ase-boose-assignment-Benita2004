@@ -19,3 +19,25 @@ C:\Users\adami\Downloads\ase-boose-assignment-Benita2004-main (1)\ase-boose-assi
 C:\Users\adami\Downloads\ase-boose-assignment-Benita2004-main (1)\ase-boose-assignment-Benita2004-main\BariduleBOOSEapp\obj\Debug\net8.0-windows\BariduleBOOSEapp.pdb
 C:\Users\adami\Downloads\ase-boose-assignment-Benita2004-main (1)\ase-boose-assignment-Benita2004-main\BariduleBOOSEapp\obj\Debug\net8.0-windows\BariduleBOOSEapp.genruntimeconfig.cache
 C:\Users\adami\Downloads\ase-boose-assignment-Benita2004-main (1)\ase-boose-assignment-Benita2004-main\BariduleBOOSEapp\obj\Debug\net8.0-windows\ref\BariduleBOOSEapp.dll
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\obj\Debug\net8.0-windows\BariduleBOOSEapp.Form1.resources
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\obj\Debug\net8.0-windows\BariduleBOOSEapp.csproj.GenerateResource.cache
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\obj\Debug\net8.0-windows\BariduleBOOSEapp.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\obj\Debug\net8.0-windows\BariduleBOOSEapp.AssemblyInfoInputs.cache
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\obj\Debug\net8.0-windows\BariduleBOOSEapp.AssemblyInfo.cs
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\obj\Debug\net8.0-windows\BariduleBOOSEapp.csproj.CoreCompileInputs.cache
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\obj\Debug\net8.0-windows\BariduleBOOSEapp.sourcelink.json
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\obj\Debug\net8.0-windows\BariduleBOOSEapp.dll
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\obj\Debug\net8.0-windows\refint\BariduleBOOSEapp.dll
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\obj\Debug\net8.0-windows\BariduleBOOSEapp.xml
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\obj\Debug\net8.0-windows\BariduleBOOSEapp.pdb
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\bin\Debug\net8.0-windows\BariduleBOOSEapp.exe
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\bin\Debug\net8.0-windows\BariduleBOOSEapp.deps.json
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\bin\Debug\net8.0-windows\BariduleBOOSEapp.runtimeconfig.json
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\bin\Debug\net8.0-windows\BariduleBOOSEapp.dll
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\bin\Debug\net8.0-windows\BariduleBOOSEapp.pdb
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\bin\Debug\net8.0-windows\BariduleBOOSEapp.xml
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\bin\Debug\net8.0-windows\BOOSE.dll
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\obj\Debug\net8.0-windows\BariduleBOOSEapp.csproj.AssemblyReference.cache
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\obj\Debug\net8.0-windows\Baridule.46B32B23.Up2Date
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\obj\Debug\net8.0-windows\BariduleBOOSEapp.genruntimeconfig.cache
+C:\Users\adami\Downloads\BenitaFix\BariduleBOOSEapp\obj\Debug\net8.0-windows\ref\BariduleBOOSEapp.dll

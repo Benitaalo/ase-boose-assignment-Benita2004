@@ -41,23 +41,7 @@
         <member name="T:BariduleBOOSEapp.AppStoredProgram">
             <summary>
             Replaces BOOSE's restricted StoredProgram with a fully unrestricted version.
-            </summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.AppStoredProgram.GetVariable(System.String)">
-            <summary>
-            Overrides BOOSE's GetVariable so poke/peek can find our arrays.
-            Creates an Evaluation wrapping the value from our _vars dictionary.
-            </summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.AppStoredProgram.GetVariable(System.Int32)">
-            <summary>
-            Also override the int-index version — BOOSE may use either.
-            </summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.AppStoredProgram.TryCreateEvaluation(System.String,System.Object)">
-            <summary>
-            Creates an Evaluation object wrapping our variable value.
-            Tries constructors via reflection, caching the results.
+            Manages variable storage, method addresses, and advanced expression evaluation.
             </summary>
         </member>
         <member name="T:BariduleBOOSEapp.ArrayUnrestricted">
