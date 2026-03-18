@@ -46,6 +46,8 @@ namespace BariduleBOOSEapp
             if (commandType == "real") return new RealUnrestricted();
             if (commandType == "bool") return new BoolUnrestricted();
             if (commandType == "array") return new ArrayUnrestricted();
+            if (commandType == "poke") return new PokeCommand();
+            if (commandType == "peek") return new PeekCommand();
 
             // ── Control flow — while ──────────────────────────────────────────────
             if (commandType == "while") return new WhileUnrestricted();
