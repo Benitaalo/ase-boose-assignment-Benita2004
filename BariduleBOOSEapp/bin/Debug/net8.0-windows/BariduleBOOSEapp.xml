@@ -39,59 +39,34 @@
             <returns>Cleaned script ready for the BOOSE parser.</returns>
         </member>
         <member name="T:BariduleBOOSEapp.AppStoredProgram">
-             <summary>
-             Replaces BOOSE's restricted StoredProgram with a fully unrestricted version.
-            
-             For the APP: BOOSE's parser stores commands in its own internal ArrayList.
-               Run() uses reflection to find and copy that ArrayList, then executes
-               with our own counter so control-flow (while/for/if/call) can jump.
-            
-             For UNIT TESTS: commands are added directly via our Add() method.
-               A static ProgramLookup dictionary maps each command to its program
-               so Execute() can always find its AppStoredProgram.
-             </summary>
-        </member>
-        <member name="F:BariduleBOOSEapp.AppStoredProgram.ProgramLookup">
-            <summary>Maps any ICommand to its owning AppStoredProgram.</summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.AppStoredProgram.Add(BOOSE.ICommand)">
             <summary>
-            Adds a command directly — used by unit tests.
-            Registers in ProgramLookup so Execute() can always find its program.
+            Replaces BOOSE's restricted StoredProgram with a fully unrestricted version.
             </summary>
         </member>
-        <member name="M:BariduleBOOSEapp.AppStoredProgram.GetFor(BOOSE.ICommand)">
+        <member name="M:BariduleBOOSEapp.AppStoredProgram.GetVariable(System.String)">
             <summary>
-            Lets commands retrieve their AppStoredProgram via the static lookup.
-            Falls back to casting command.Program if not in the lookup.
+            Overrides BOOSE's GetVariable so poke/peek can find our arrays.
+            Creates an Evaluation wrapping the value from our _vars dictionary.
             </summary>
         </member>
-        <member name="M:BariduleBOOSEapp.AppStoredProgram.Run">
-             <summary>
-             Runs the program with our own counter-based loop.
-            
-             APP PATH: clears _commands and reloads from BOOSE's internal ArrayList
-               (the parser stores commands there via base.Add which we can't intercept).
-               Each loaded command is registered in ProgramLookup.
-            
-             TEST PATH: _commands is already populated by our Add() calls.
-               We still reload to ensure ProgramLookup is up to date.
-             </summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.AppStoredProgram.LoadCommandsFromBase">
+        <member name="M:BariduleBOOSEapp.AppStoredProgram.GetVariable(System.Int32)">
             <summary>
-            Searches BOOSE's StoredProgram fields for an ArrayList containing ICommand objects.
-            Returns the found commands, or an empty list if none found.
+            Also override the int-index version — BOOSE may use either.
+            </summary>
+        </member>
+        <member name="M:BariduleBOOSEapp.AppStoredProgram.TryCreateEvaluation(System.String,System.Object)">
+            <summary>
+            Creates an Evaluation object wrapping our variable value.
+            Tries constructors via reflection, caching the results.
             </summary>
         </member>
         <member name="T:BariduleBOOSEapp.ArrayUnrestricted">
-            <summary>
-            Declares an array variable in a BOOSE script.
-            Syntax:  array type name size
-            Examples:
-              array int scores 10
-              array real temps 5
-            </summary>
+             <summary>
+             Declares an array variable. Array is registered at Compile() time
+             so BOOSE's parser can find it when validating poke/peek commands.
+            
+             Syntax:  array type name size
+             </summary>
         </member>
         <member name="T:BariduleBOOSEapp.BenitaAppCanvas">
             <summary>
@@ -624,30 +599,16 @@
              Declares or updates an integer variable in a BOOSE script.
             
              Syntax:
+               int name          (declares with default value 0)
                int name = value
                int name = expression
                int name = otherVariable
             
              Examples:
-               int count = 0
+               int count         → count = 0
+               int count = 42
                int count = count + 1
-               int x = y
              </summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.IntUnrestricted.CheckParameters(System.String[])">
-            <summary>No strict validation — errors are caught in Execute.</summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.IntUnrestricted.Compile">
-            <summary>
-            Parses the variable name and value from ParameterList (the raw string).
-            Format expected: "name = value"
-            </summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.IntUnrestricted.Execute">
-            <summary>
-            Resolves the value at runtime (literal, variable name, or expression)
-            and stores the result as an int inside AppStoredProgram.
-            </summary>
         </member>
         <member name="T:BariduleBOOSEapp.IUndoableCommand">
              <summary>
@@ -722,16 +683,49 @@
                moveto i * 50 100
              </summary>
         </member>
+        <member name="T:BariduleBOOSEapp.PeekCommand">
+             <summary>
+             Reads a value from a specific index in an array into a variable.
+            
+             Syntax:
+               peek variableName = arrayName index
+            
+             Examples:
+               peek x = nums 5
+               peek y = prices 3
+             </summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.PokeCommand">
+             <summary>
+             Sets a value at a specific index in an array variable.
+            
+             Syntax:
+               poke arrayName index = value
+            
+             Examples:
+               poke nums 5 = 99
+               poke prices 3 = 12.5
+             </summary>
+        </member>
         <member name="M:BariduleBOOSEapp.Program.Main">
             <summary>
              The main entry point for the application.
             </summary>
         </member>
         <member name="T:BariduleBOOSEapp.RealUnrestricted">
-            <summary>
-            Declares or updates a real (double) variable in a BOOSE script.
-            Syntax:  real name = value
-            </summary>
+             <summary>
+             Declares or updates a real (double) variable in a BOOSE script.
+            
+             Syntax:
+               real name              (declares with default value 0.0)
+               real name = value
+               real name = expression
+            
+             Examples:
+               real another           → another = 0.0
+               real speed = 12.5
+               real circ = 2 * pi * radius
+             </summary>
         </member>
         <member name="T:BariduleBOOSEapp.Rectunrestricted">
             <summary>
@@ -787,26 +781,19 @@
             </summary>
         </member>
         <member name="T:BariduleBOOSEapp.WriteTextCommand">
-            <summary>
-            This handler implements the WRITE command for writing text on the BenitaAppCanvas at the given pen position.
-            </summary>
-        </member>
-        <member name="F:BariduleBOOSEapp.WriteTextCommand.textToWrite">
-            <summary>
-            Text to write on the canvas(without quotes)
-            </summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.WriteTextCommand.CheckParameters(System.String[])">
-            <summary>
-            This method expects exactly one parameter: the text to write, enclosed in double quotes.
-            </summary>
-            <param name="parameters"> Raw parser args:exactly one item required</param>
-            <exception cref="T:BOOSE.BOOSEException">Thrown if missing or enclosed in double quotes.</exception>
-        </member>
-        <member name="M:BariduleBOOSEapp.WriteTextCommand.Execute">
-            <summary>
-            Renders the text on BenitaAppCanvas and logs it to debug output.
-            </summary>
+             <summary>
+             Writes text, a variable value, or an expression result onto the canvas.
+            
+             Syntax:
+               write "hello"          (plain string)
+               write variableName     (variable value)
+               write length * width   (expression)
+            
+             Examples:
+               write "Hello World"
+               write count
+               write length * width
+             </summary>
         </member>
         <member name="T:BariduleBOOSEapp.ApplicationConfiguration">
             <summary>

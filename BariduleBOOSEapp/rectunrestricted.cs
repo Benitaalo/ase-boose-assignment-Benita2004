@@ -1,38 +1,37 @@
-﻿using BOOSE;
+using BOOSE;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BariduleBOOSEapp
 {
     /// <summary>
-    /// Command for <c>rect w,h</c> draws a rectangle on the BenitaAppCanvas with given width and height.
+    /// Draws a rectangle at the current pen position.
+    /// Syntax:  rect width height
     /// </summary>
-    /// <remarks>
-    /// Unrestricted (allows any integre vales for width and height no 150 cap).
-    /// Also checks width and height are positive integers greater.
-    /// </remarks>
-
-    public class Rectunrestricted : CommandTwoParameters
+    public class Rectunrestricted : CommandTwoParameters, IAppCommand
     {
-        /// <summary>
-        /// Parses <c>rect w,h</c> command parameters, checks they are integers and draws rectangle on canvas.
-        /// </summary>
-        /// <exception cref="BOOSEException">Thrown if there are not two integers or if user enters any dimension less than 1</exception>
+        private string _widthToken  = "1";
+        private string _heightToken = "1";
+
+        public override void CheckParameters(string[] parameterList) { }
+
+        public override void Compile()
+        {
+            base.Compile();
+            string raw = ParameterList?.Trim() ?? "";
+            string[] parts = raw.Split(new char[]{' ',',','\t'}, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 2)
+                throw new CommandException("rect requires 2 parameters:  rect width height");
+            _widthToken  = parts[0];
+            _heightToken = parts[1];
+        }
+
         public override void Execute()
         {
-            base.Execute();
-            int w = Paramsint[0];
-            int h = Paramsint[1];
-             if (w < 1 || h < 1)
-                throw new BOOSEException("Rectangle width and height have to be greater than 0.");
-
-             if (parameters == null || parameters.Length < 2)
-                throw new BOOSEException("Rectangle command requires exactly 2 integer parameters: width and height");
-
-            ((BenitaAppCanvas)Canvas).Rect(Paramsint[0], Paramsint[1]);
+            var prog = AppStoredProgram.GetFor(this); if (prog == null)
+                throw new CommandException("Rectunrestricted requires AppStoredProgram.");
+            int width  = prog.ResolveInt(_widthToken);
+            int height = prog.ResolveInt(_heightToken);
+            ((BenitaAppCanvas)prog._myCanvas).Rect(width, height, false);
         }
     }
 }

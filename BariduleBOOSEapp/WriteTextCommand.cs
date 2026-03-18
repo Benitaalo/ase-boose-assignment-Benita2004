@@ -1,55 +1,63 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using BOOSE;
-
+﻿using BOOSE;
+using System;
 
 namespace BariduleBOOSEapp
 {
     /// <summary>
-    /// This handler implements the WRITE command for writing text on the BenitaAppCanvas at the given pen position.
+    /// Writes text, a variable value, or an expression result onto the canvas.
+    ///
+    /// Syntax:
+    ///   write "hello"          (plain string)
+    ///   write variableName     (variable value)
+    ///   write length * width   (expression)
+    ///
+    /// Examples:
+    ///   write "Hello World"
+    ///   write count
+    ///   write length * width
     /// </summary>
-
-    public class WriteTextCommand : CommandOneParameter
+    public class WriteTextCommand : Command, IAppCommand
     {
-        /// <summary>
-        /// Text to write on the canvas(without quotes)
-        /// </summary>
-        private string textToWrite = string.Empty;
+        private string _content = "";
 
-        /// <summary>
-        /// This method expects exactly one parameter: the text to write, enclosed in double quotes.
-        /// </summary>
-        /// <param name="parameters"> Raw parser args:exactly one item required</param>
-        /// <exception cref="BOOSEException">Thrown if missing or enclosed in double quotes.</exception>
-        public override void CheckParameters(string[] parameters)
+        public override void CheckParameters(string[] parameterList) { }
+
+        public override void Compile()
         {
-           if (parameters == null || parameters.Length == 0)
-               throw new BOOSEException("Write requires exactly the text in quotes.");
+            _content = ParameterList?.Trim() ?? "";
+        }
 
-          var s = parameters[0].Trim();
-            if (s.StartsWith("\"") && s.EndsWith("\"") && s.Length >= 2)
+        public override void Execute()
+        {
+            var prog = AppStoredProgram.GetFor(this);
+            if (prog == null)
+                throw new CommandException("WriteTextCommand requires AppStoredProgram.");
+
+            string output;
+
+            if (_content.StartsWith("\"") && _content.EndsWith("\""))
             {
-                textToWrite = s.Substring(1, s.Length - 2);
+                // Quoted string — strip the quotes
+                output = _content.Substring(1, _content.Length - 2);
+            }
+            else if (prog.VariableExists(_content))
+            {
+                // Plain variable name
+                output = prog.GetVarValue(_content);
+            }
+            else if (prog.IsExpression(_content))
+            {
+                // Expression like length * width
+                output = prog.EvaluateExpression(_content);
             }
             else
             {
-                throw new BOOSEException("Write parameter must be enclosed in double quotes.");
+                // Just output whatever was typed
+                output = _content;
             }
 
+            if (prog._myCanvas is BenitaAppCanvas bCanvas)
+                bCanvas.WriteText(output);
         }
-
-        /// <summary>
-        /// Renders the text on BenitaAppCanvas and logs it to debug output.
-        /// </summary>
-        public override void Execute()
-        {
-            base.Execute();
-            Debug.WriteLine($"WRITE '{textToWrite}'"); // debug output)
-            ((BenitaAppCanvas)Canvas).WriteText(textToWrite);
-        }
-        }
+    }
 }
