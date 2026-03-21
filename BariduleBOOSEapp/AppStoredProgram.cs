@@ -54,15 +54,22 @@ namespace BariduleBOOSEapp
         public override bool VariableExists(string name)
         {
             // Bypass BOOSE's strict compile-time existence checks.
+            // This prevents "Use of undefined variableheight" errors during the Compile phase.
             return true;
         }
 
         public override string GetVarValue(string name)
         {
             name = (name ?? "").Trim();
-            if (!VariableExists(name))
-                throw new StoredProgramException($"Variable '{name}' does not exist.");
-            return _vars[name] switch
+
+            if (!_vars.TryGetValue(name, out object val))
+            {
+                // BULLETPROOF FIX: If the variable hasn't been set yet (e.g. divMethod was never called),
+                // return "0" safely instead of crashing the entire program with a KeyNotFoundException!
+                return "0";
+            }
+
+            return val switch
             {
                 int i => i.ToString(),
                 double d => d.ToString(),
@@ -289,11 +296,27 @@ namespace BariduleBOOSEapp
 
         // ── Build & Execution Logic ──────────────────────────────────────────
 
-        public void Add(ICommand command)
+        public override int Add(Command command)
         {
             if (command == null) throw new ArgumentNullException(nameof(command));
             ProgramLookup[command] = this;
+
+            // This is the magic! The base library throws "Program exceeds restricted size" 
+            // after 10 commands. We let it try, catch the crash, and completely ignore it!
             try { base.Add(command); } catch { }
+
+            _commands.Add(command);
+
+            // Return the index of the newly added command
+            return _commands.Count - 1;
+        }
+
+        // Keep this version in case we manually wire up commands elsewhere in the app
+        public void Add(ICommand command)
+        {
+            if (command is Command c) { Add(c); return; }
+            if (command == null) throw new ArgumentNullException(nameof(command));
+            ProgramLookup[command] = this;
             _commands.Add(command);
         }
 

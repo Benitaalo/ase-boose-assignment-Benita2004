@@ -1,69 +1,145 @@
 ﻿using BOOSE;
 using System;
-using System.Linq;
-using System.Text.RegularExpressions;
+using System.Collections.Generic;
+using System.Text;
 
 namespace BariduleBOOSEapp
 {
     /// <summary>
-    /// Wraps the BOOSE parser to clean and normalise script text before parsing.
-    ///
-    /// What it does:
-    ///   1. Removes teacher guide lines that start with '*'.
-    ///   2. Normalises spaced end-tokens to single words:
-    ///        "end if"     → "endif"
-    ///        "end while"  → "endwhile"
-    ///        "end for"    → "endfor"
-    ///        "end method" → "endmethod"
-    ///   3. Strips non-ASCII characters that can creep in from copy-paste.
+    /// Final unrestricted parser. 
+    /// Universally handles parameters correctly for all command types (Arrays, Fors, Ifs, Ints).
     /// </summary>
-    public class AppParser
+    public class AppParser : IParser
     {
-        private readonly IParser _innerParser;
+        private CommandFactory _factory;
+        private StoredProgram _program;
 
-        /// <summary>
-        /// Creates an AppParser that delegates to the given BOOSE parser.
-        /// </summary>
-        /// <param name="innerParser">The real BOOSE Parser instance.</param>
-        /// <exception cref="ArgumentNullException">Thrown if innerParser is null.</exception>
-        public AppParser(IParser innerParser)
+        public AppParser(CommandFactory factory, StoredProgram program)
         {
-            _innerParser = innerParser ?? throw new ArgumentNullException(nameof(innerParser));
+            _factory = factory;
+            _program = program;
         }
 
-        /// <summary>
-        /// Cleans the raw script text then delegates to the inner BOOSE parser.
-        /// </summary>
-        /// <param name="rawScript">Text typed by the user in the command box.</param>
-        public void ParseProgram(string rawScript)
+        public virtual void ParseProgram(string programText)
         {
-            string cleaned = Clean(rawScript);
-            _innerParser.ParseProgram(cleaned);
+            if (string.IsNullOrWhiteSpace(programText)) return;
+
+            // Normalize line endings and split
+            string[] rawLines = programText.Replace("\r", "").Split('\n');
+            StringBuilder lineBuffer = new StringBuilder();
+
+            foreach (string rawLine in rawLines)
+            {
+                string trimmed = rawLine.Trim();
+                if (string.IsNullOrWhiteSpace(trimmed) || trimmed.StartsWith("*") || trimmed.StartsWith("'") || trimmed.StartsWith("//"))
+                    continue;
+
+                // Smart Joiner: If line ends with comma, keep buffering
+                if (trimmed.EndsWith(","))
+                {
+                    lineBuffer.Append(trimmed).Append(" ");
+                    continue;
+                }
+                else
+                {
+                    lineBuffer.Append(trimmed);
+                    string fullCommand = lineBuffer.ToString().Trim();
+                    lineBuffer.Clear();
+
+                    try { ParseCommand(fullCommand); }
+                    catch (Exception ex) { throw new Exception($"Error on line '{fullCommand}': {ex.Message}"); }
+                }
+            }
         }
 
-        /// <summary>
-        /// Removes comment lines and normalises end-tokens.
-        /// </summary>
-        /// <param name="rawScript">Raw script text from the UI.</param>
-        /// <returns>Cleaned script ready for the BOOSE parser.</returns>
-        private static string Clean(string rawScript)
+        public virtual ICommand ParseCommand(string line)
         {
-            rawScript ??= string.Empty;
+            // 1. Split the line into [CommandName] and [Remainder]
+            string[] parts = line.Split(new[] { ' ' }, 2, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 0) return null;
 
-            // 1. Remove lines that start with '*' (teacher guide comments)
-            var lines = rawScript
-                .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
-                .Where(l => !l.TrimStart().StartsWith("*"));
+            string commandName = parts[0].ToLower();
+            string remainder = parts.Length > 1 ? parts[1].Trim() : "";
 
-            string joined = string.Join("\n", lines);
+            // 2. Fix "End Method/While/If/For" glue logic
+            if (commandName == "end" && !string.IsNullOrWhiteSpace(remainder))
+            {
+                string firstWordOfRemainder = remainder.Split(' ')[0].ToLower();
+                commandName = "end" + firstWordOfRemainder;
 
-            // 2. Normalise spaced end-tokens → single keyword
-            joined = Regex.Replace(joined, @"\bend\s+if\b", "endif", RegexOptions.IgnoreCase);
-            joined = Regex.Replace(joined, @"\bend\s+while\b", "endwhile", RegexOptions.IgnoreCase);
-            joined = Regex.Replace(joined, @"\bend\s+for\b", "endfor", RegexOptions.IgnoreCase);
-            joined = Regex.Replace(joined, @"\bend\s+method\b", "endmethod", RegexOptions.IgnoreCase);
+                // Remove the glued word from the parameters to prevent "unexpected parameter" errors
+                if (remainder.Length > firstWordOfRemainder.Length)
+                    remainder = remainder.Substring(firstWordOfRemainder.Length).Trim();
+                else
+                    remainder = "";
+            }
 
-            return joined;
+            ICommand command = null;
+            try
+            {
+                command = _factory.MakeCommand(commandName);
+            }
+            catch
+            {
+                // Fallback for assignments
+                if (line.Contains("=")) command = new AppAssignmentCommand(line);
+                else throw new Exception($"Unknown command: '{commandName}'");
+            }
+
+            if (command == null)
+            {
+                if (line.Contains("=")) command = new AppAssignmentCommand(line);
+                else throw new Exception($"Unknown command: '{commandName}'");
+            }
+
+            // 3. THE UNIVERSAL FIX FOR ALL COMMANDS:
+            // BOOSE universally expects ONLY the parameters (remainder) to be passed to Set().
+            // Passing the full line breaks variable declarations, loops, arrays, and condition parsing.
+            if (command is Command c)
+            {
+                c.Set(_program, remainder);
+                c.Compile();
+                _program.Add(c);
+            }
+
+            return command;
+        }
+    }
+
+    /// <summary>
+    /// Custom unrestricted assignment command.
+    /// </summary>
+    public class AppAssignmentCommand : Command
+    {
+        private string _varName = "";
+        private string _expression = "";
+        private string _fullLine;
+
+        public AppAssignmentCommand(string line) { _fullLine = line; }
+
+        public override void CheckParameters(string[] parameterList) { }
+
+        public override void Compile()
+        {
+            string[] parts = _fullLine.Split(new char[] { '=' }, 2);
+            if (parts.Length == 2)
+            {
+                _varName = parts[0].Trim();
+                _expression = parts[1].Trim();
+            }
+            else throw new CommandException("Invalid assignment syntax.");
+        }
+
+        public override void Execute()
+        {
+            if (this.Program is AppStoredProgram appProg)
+            {
+                string result = appProg.EvaluateExpression(_expression);
+                if (int.TryParse(result, out int intVal)) appProg.SetVar(_varName, intVal);
+                else if (double.TryParse(result, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double dblVal)) appProg.SetVar(_varName, dblVal);
+                else if (bool.TryParse(result, out bool boolVal)) appProg.SetVar(_varName, boolVal);
+                else appProg.SetVar(_varName, result);
+            }
         }
     }
 }

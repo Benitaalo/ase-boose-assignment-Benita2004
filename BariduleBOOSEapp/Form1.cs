@@ -30,10 +30,7 @@ namespace BariduleBOOSEapp
         /// <summary>Holds parsed commands and runs them.</summary>
         private AppStoredProgram _program;
 
-        /// <summary>Inner BOOSE parser instance.</summary>
-        private IParser _baseParser;
-
-        /// <summary>Wrapper that cleans script text before passing to BOOSE parser.</summary>
+        /// <summary>Custom parser that cleans script text and bypasses restrictions.</summary>
         private AppParser _parser;
 
         // ── UI controls ───────────────────────────────────────────────────────
@@ -61,8 +58,9 @@ namespace BariduleBOOSEapp
             _canvas = new BenitaAppCanvas(1100, 750);
             _factory = new BenitaAppCommandFactory();
             _program = new AppStoredProgram(_canvas);
-            _baseParser = new Parser(_factory, _program);
-            _parser = new AppParser(_baseParser);
+
+            // Wire the custom parser directly to our unrestricted factory and program
+            _parser = new AppParser(_factory, _program);
 
             // ── Command box ───────────────────────────────────────────────────
             _commandBox = new TextBox();
@@ -153,8 +151,9 @@ namespace BariduleBOOSEapp
 
                 // Fresh BOOSE stack every run to avoid stale state
                 _program = new AppStoredProgram(_canvas);
-                _baseParser = new Parser(_factory, _program);
-                _parser = new AppParser(_baseParser);
+
+                // Use the custom parser directly
+                _parser = new AppParser(_factory, _program);
 
                 // Clear undo/redo history for the new run
                 CommandHistory.Instance.Clear();
@@ -185,8 +184,7 @@ namespace BariduleBOOSEapp
 
             // Reset the BOOSE stack
             _program = new AppStoredProgram(_canvas);
-            _baseParser = new Parser(_factory, _program);
-            _parser = new AppParser(_baseParser);
+            _parser = new AppParser(_factory, _program);
 
             DebugLog("Canvas cleared. (Undo to restore)");
             this.Invalidate();
@@ -255,5 +253,10 @@ namespace BariduleBOOSEapp
         }
 
         private void Form1_Load(object sender, EventArgs e) { }
+
+        private void Form1_Load_1(object sender, EventArgs e)
+        {
+
+        }
     }
 }
