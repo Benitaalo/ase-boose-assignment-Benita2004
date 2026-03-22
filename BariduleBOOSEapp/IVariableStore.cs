@@ -1,39 +1,46 @@
 namespace BariduleBOOSEapp
 {
     /// <summary>
-    /// Defines the contract for storing and resolving BOOSE variables.
-    /// Implemented by AppStoredProgram.
-    /// Having this as an interface means unit tests and other classes
-    /// can depend on the abstraction rather than the concrete class.
+    /// This interface defines how variables are stored and resolved in my BOOSE program.
+    /// It is implemented by AppStoredProgram so other classes can work with variables
+    /// without depending directly on that class.
     /// </summary>
     public interface IVariableStore
     {
-        /// <summary>Returns true if a variable with the given name has been declared.</summary>
-        /// <param name="name">Variable name (case-insensitive).</param>
+        /// <summary>
+        /// I use this to check if a variable exists in the program.
+        /// </summary>
+        /// <param name="name">The variable name.</param>
         bool VariableExists(string name);
 
-        /// <summary>Returns the current value of a variable as a string.</summary>
-        /// <param name="name">Variable name.</param>
+        /// <summary>
+        /// I use this to get the value of a variable as a string.
+        /// </summary>
+        /// <param name="name">The variable name.</param>
         string GetVarValue(string name);
 
-        /// <summary>Creates or updates a variable with the given value.</summary>
-        /// <param name="name">Variable name.</param>
-        /// <param name="value">Value to store (int, double, bool, int[], double[]).</param>
+        /// <summary>
+        /// I use this to create or update a variable with a new value.
+        /// </summary>
+        /// <param name="name">The variable name.</param>
+        /// <param name="value">The value to store.</param>
         void SetVar(string name, object value);
 
         /// <summary>
-        /// Resolves a token to an integer at runtime.
-        /// Accepts: a plain integer literal, a variable name, or an expression.
+        /// I use this to resolve a token into an integer at runtime.
+        /// It can be a number, a variable, or an expression.
         /// </summary>
         int ResolveInt(string token);
 
         /// <summary>
-        /// Resolves a token to a double at runtime.
-        /// Accepts: a plain double literal, a variable name, or an expression.
+        /// I use this to resolve a token into a double at runtime.
+        /// It can be a number, a variable, or an expression.
         /// </summary>
         double ResolveDouble(string token);
 
-        /// <summary>Evaluates a condition expression and returns a bool result.</summary>
+        /// <summary>
+        /// I use this to evaluate a condition and return a boolean result.
+        /// </summary>
         bool EvaluateCondition(string conditionText);
     }
 }

@@ -4,40 +4,54 @@ using System;
 namespace BariduleBOOSEapp
 {
     /// <summary>
-    /// Upgraded Pen Command.
-    /// Resolves both hardcoded numbers AND variable names (like 'red') 
-    /// into actual RGB values before setting the canvas color.
+    /// This command sets the pen colour on the canvas.
+    /// I allow the user to enter either direct RGB numbers or variable names
+    /// that resolve to RGB values at runtime.
     /// </summary>
     public class SetPenColourCommand : Command
     {
+        /// <summary>
+        /// Stores the red value or expression.
+        /// </summary>
         private string _rExp, _gExp, _bExp;
 
+        /// <summary>
+        /// I leave validation empty here because I handle it manually in Compile()
+        /// to avoid BOOSE's built-in restrictions.
+        /// </summary>
+        /// <param name="parameterList">The parameter list passed into the command.</param>
         public override void CheckParameters(string[] parameterList)
         {
-            // Validation is safely handled inside Compile to avoid BOOSE base-class restrictions
+            // I handle validation manually in Compile so variable-based colour values still work
         }
 
+        /// <summary>
+        /// This method compiles the pen command.
+        /// I extract the three RGB values and support both comma-separated
+        /// and space-separated input.
+        /// </summary>
         public override void Compile()
         {
-            // 1. Force BOOSE to populate the 'this.Parameters' array.
-            // We wrap it in a try-catch because the base library will throw an error 
-            // when it sees a variable name like 'red'. We ignore the error and keep the array!
+            // I call the base compile first so BOOSE tries to fill the Parameters array
+            // If BOOSE rejects variable names, I ignore that error and continue with my own logic
             try
             {
                 base.Compile();
             }
             catch { }
 
-            // 2. Safety Check: If BOOSE completely failed to make the array, stop gracefully.
+            // If BOOSE did not populate the parameter array at all, I stop with an error
             if (this.Parameters == null || this.Parameters.Length == 0)
             {
                 throw new CommandException("Pen command requires exactly 3 parameters (R, G, B).");
             }
 
-            // 3. Extract the parameters regardless of how the user typed them (with or without spaces)
+            // If the user entered the values in one comma-separated string,
+            // I split them into red, green, and blue
             if (this.Parameters.Length == 1 && this.Parameters[0] != null && this.Parameters[0].Contains(","))
             {
                 string[] split = this.Parameters[0].Split(',');
+
                 if (split.Length >= 3)
                 {
                     _rExp = split[0].Trim();
@@ -48,32 +62,38 @@ namespace BariduleBOOSEapp
             }
             else if (this.Parameters.Length >= 3)
             {
+                // Otherwise I take the first three separate parameters
                 _rExp = this.Parameters[0]?.Replace(",", "").Trim() ?? "0";
                 _gExp = this.Parameters[1]?.Replace(",", "").Trim() ?? "0";
                 _bExp = this.Parameters[2]?.Replace(",", "").Trim() ?? "0";
                 return;
             }
 
+            // If I still do not have three usable values, the syntax is invalid
             throw new CommandException("Pen command requires exactly 3 parameters (R, G, B).");
         }
 
+        /// <summary>
+        /// This method executes the pen command.
+        /// I resolve the RGB values, keep them within the valid range,
+        /// and then apply the colour to the canvas.
+        /// </summary>
         public override void Execute()
         {
+            // I only continue if this command is linked to my AppStoredProgram
             if (this.Program is AppStoredProgram appProg)
             {
-                // Magic happens here: ResolveInt will look at "_rExp".
-                // If it is "255", it returns 255. 
-                // If it is the variable "red", it looks inside your unrestricted memory and pulls out 255!
+                // I resolve each colour component so literals, variables, or expressions can all work
                 int r = appProg.ResolveInt(_rExp);
                 int g = appProg.ResolveInt(_gExp);
                 int b = appProg.ResolveInt(_bExp);
 
-                // Ensure RGB values stay within the valid 0-255 range to prevent crashes
+                // I clamp the values to the valid RGB range so invalid values do not cause problems
                 r = Math.Max(0, Math.Min(255, r));
                 g = Math.Max(0, Math.Min(255, g));
                 b = Math.Max(0, Math.Min(255, b));
 
-                // Apply the exact color to your canvas
+                // Then I apply the colour to the canvas
                 appProg._myCanvas.SetColour(r, g, b);
             }
         }

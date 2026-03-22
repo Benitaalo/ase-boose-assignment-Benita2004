@@ -3,33 +3,41 @@ using BOOSE;
 namespace BariduleBOOSEapp
 {
     /// <summary>
-    /// Marks the end of a method body.
-    ///
-    /// When execution reaches endmethod it pops the return address from
-    /// AppStoredProgram's call stack and sets Counter to that address,
-    /// returning control to the instruction after the matching call.
-    ///
-    /// If execution reaches endmethod without a prior call (i.e. the
-    /// program fell through into a method body), an exception is thrown.
+    /// This command marks the end of a method.
+    /// When execution reaches here, I return control back to where the method was called from
+    /// by using the call stack stored in AppStoredProgram.
     /// </summary>
     public class EndMethodCommand : Command, IAppCommand
     {
-        /// <summary>No parameters required.</summary>
+        /// <summary>
+        /// I leave this empty because this command does not take any parameters.
+        /// </summary>
+        /// <param name="parameterList">The parameter list passed into the command.</param>
         public override void CheckParameters(string[] parameterList) { }
 
-        /// <summary>Nothing to compile.</summary>
+        /// <summary>
+        /// No compile logic is needed for this command.
+        /// </summary>
         public override void Compile() { }
 
         /// <summary>
-        /// Pops the return address from the call stack and jumps Counter there.
+        /// This method executes the endmethod command.
+        /// I pop the return address from the call stack and set the counter
+        /// so execution continues from where the method was originally called.
         /// </summary>
         public override void Execute()
         {
-            var prog = AppStoredProgram.GetFor(this); if (prog == null)
+            // I get the AppStoredProgram instance linked to this command
+            var prog = AppStoredProgram.GetFor(this);
+
+            if (prog == null)
                 throw new CommandException("EndMethodCommand requires AppStoredProgram.");
 
-            // PopCallStack throws StoredProgramException if stack is empty
+            // I retrieve the return address from the call stack
+            // If the stack is empty, this will throw an exception automatically
             int returnAddress = prog.PopCallStack();
+
+            // I set the program counter so execution resumes after the call
             prog.Counter = returnAddress;
         }
     }

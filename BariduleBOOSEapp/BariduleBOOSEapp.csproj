@@ -12,7 +12,7 @@
 
   <ItemGroup>
     <Reference Include="BOOSE">
-      <HintPath>C:\BOOSE_Lib\BOOSE.dll</HintPath>
+      <HintPath>..\..\..\..\Downloads\BOOSE.dll</HintPath>
     </Reference>
   </ItemGroup>
 

@@ -3,21 +3,28 @@ using BOOSE;
 namespace BariduleBOOSEapp
 {
     /// <summary>
-    /// Marks the end of an IF or IF/ELSE block.
-    /// No special action is needed here — execution simply continues
-    /// to the next instruction naturally.
-    /// The class must exist so IfUnrestricted and ElseUnrestricted
-    /// can identify it by type when scanning the command list.
+    /// This command marks the end of an if or if/else block.
+    /// I use this class so other commands such as IfUnrestricted and ElseUnrestricted
+    /// can recognise where the conditional block finishes.
+    /// No extra action is needed here because execution continues naturally.
     /// </summary>
     public class EndIfUnrestricted : Command, IAppCommand
     {
-        /// <summary>No parameters required.</summary>
+        /// <summary>
+        /// I leave this empty because this command does not take any parameters.
+        /// </summary>
+        /// <param name="parameterList">The parameter list passed into the command.</param>
         public override void CheckParameters(string[] parameterList) { }
 
-        /// <summary>Nothing to compile.</summary>
+        /// <summary>
+        /// No compile logic is needed for this command.
+        /// </summary>
         public override void Compile() { }
 
-        /// <summary>Does nothing — execution continues to the next command.</summary>
+        /// <summary>
+        /// This method does nothing because once endif is reached,
+        /// execution should just continue to the next command.
+        /// </summary>
         public override void Execute() { }
     }
 }
