@@ -282,33 +282,6 @@
         <member name="P:BariduleBOOSEapp.CommandHistory.CanRedo">
             <summary>True when there is at least one command that can be redone.</summary>
         </member>
-        <member name="T:BariduleBOOSEapp.ElseUnrestricted">
-             <summary>
-             Marks the ELSE branch of an IF block.
-            
-             If execution reaches this command it means the IF condition was TRUE
-             and the true-branch has just finished running.
-             ElseUnrestricted therefore jumps Counter past the matching endif
-             so the false-branch (else body) is skipped.
-             </summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.ElseUnrestricted.CheckParameters(System.String[])">
-            <summary>No parameters required.</summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.ElseUnrestricted.Compile">
-            <summary>Nothing to compile.</summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.ElseUnrestricted.Execute">
-            <summary>
-            Skips the else body by jumping Counter past the matching endif.
-            </summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.ElseUnrestricted.FindMatchingEndIf(System.Int32,System.Collections.Generic.IReadOnlyList{BOOSE.ICommand})">
-            <summary>
-            Scans forward from startIndex to find the endif that closes this else.
-            Handles nesting by tracking depth.
-            </summary>
-        </member>
         <member name="T:BariduleBOOSEapp.EndForUnrestricted">
             <summary>
             Marks the end of a FOR loop block.
@@ -531,21 +504,6 @@
         <member name="M:BariduleBOOSEapp.IExecutionContext.PopCallStack">
             <summary>Pops and returns the top return address from the call stack.</summary>
         </member>
-        <member name="T:BariduleBOOSEapp.IfUnrestricted">
-             <summary>
-             Implements an IF conditional block for BOOSE scripts.
-             Syntax:
-               if condition
-                 ... body ...
-               endif
-            
-               if condition
-                 ...
-               else
-                 ...
-               endif
-             </summary>
-        </member>
         <member name="T:BariduleBOOSEapp.IntUnrestricted">
              <summary>
              Declares or updates an integer variable in a BOOSE script.
@@ -717,19 +675,10 @@
             </summary>
         </member>
         <member name="T:BariduleBOOSEapp.WriteTextCommand">
-             <summary>
-             Writes text, a variable value, or an expression result onto the canvas.
-            
-             Syntax:
-               write "hello"          (plain string)
-               write variableName     (variable value)
-               write length * width   (expression)
-            
-             Examples:
-               write "Hello World"
-               write count
-               write length * width
-             </summary>
+            <summary>
+            Upgraded Write Command.
+            Evaluates math expressions inline (like 'length * width') before rendering.
+            </summary>
         </member>
         <member name="T:BariduleBOOSEapp.ApplicationConfiguration">
             <summary>

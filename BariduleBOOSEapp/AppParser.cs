@@ -92,14 +92,13 @@ namespace BariduleBOOSEapp
                 else throw new Exception($"Unknown command: '{commandName}'");
             }
 
-            // 3. THE UNIVERSAL FIX FOR ALL COMMANDS:
-            // BOOSE universally expects ONLY the parameters (remainder) to be passed to Set().
-            // Passing the full line breaks variable declarations, loops, arrays, and condition parsing.
             if (command is Command c)
             {
+                // THE BUG FIX IS HERE:
+                // BOOSE's base c.Set() automatically adds the command to the StoredProgram.
+                // We removed _program.Add(c) from here so it stops injecting duplicate commands!
                 c.Set(_program, remainder);
                 c.Compile();
-                _program.Add(c);
             }
 
             return command;

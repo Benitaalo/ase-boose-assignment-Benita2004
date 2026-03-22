@@ -1,24 +1,24 @@
-﻿using BOOSE; 
+﻿using BOOSE;
 using System.Diagnostics;
-using System; 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Drawing;
 
-namespace BariduleBOOSEapp 
+namespace BariduleBOOSEapp
 {
     /// <summary>
     /// Bitmap-backed drawing surface used by the BOOSE commands.
     /// Keeps a pen position(X/Y) and draws outline shapes onto an in-memory bitmap.
     /// </summary>
-    public class BenitaAppCanvas : ICanvas 
+    public class BenitaAppCanvas : ICanvas
     {
         /// <summary>
         /// Bitmap that all drawings go onto
         /// </summary>      
-       Bitmap CanvasBitmap;
+        Bitmap CanvasBitmap;
 
         /// <summary>
         /// graphics object for drawing
@@ -28,9 +28,9 @@ namespace BariduleBOOSEapp
         /// <summary>
         /// pen position variables
         /// </summary>
-        private int xPos, yPos; 
+        private int xPos, yPos;
         Pen pen;
-         
+
         /// <summary>
         /// This creates a new canvas of give pixel size which starts with pen at (0,0),chosen pen color is purple and white background
         /// </summary>
@@ -38,22 +38,22 @@ namespace BariduleBOOSEapp
         /// <param name="ysize">bitmap height in pixels</param>
         public BenitaAppCanvas(int xsize, int ysize)
         {
-            CanvasBitmap = new Bitmap(xsize, ysize); 
+            CanvasBitmap = new Bitmap(xsize, ysize);
             g = Graphics.FromImage(CanvasBitmap);
 
-            
-            Xpos = 0; 
-            Ypos = 0; 
+
+            Xpos = 0;
+            Ypos = 0;
             pen = new Pen(Color.Purple, 2);
             Pen = pen;
 
-            g.Clear(Color.White); 
+            g.Clear(Color.White);
         }
 
         /// <summary>
         ///  Current pen X coordinate
         /// </summary>
-        public int Xpos { get => xPos; set => xPos = value; } 
+        public int Xpos { get => xPos; set => xPos = value; }
 
         /// <summary>
         /// Current pen Y coordinate
@@ -71,8 +71,8 @@ namespace BariduleBOOSEapp
         /// <exception cref="System.ArgumentException">
         /// Thrown if the value is not a 3 element integer array representing RGB
         /// </exception>
-        public object PenColour 
-        { 
+        public object PenColour
+        {
             get => pen;
             set
             {
@@ -93,12 +93,14 @@ namespace BariduleBOOSEapp
         /// </summary>
         /// <param name="radius">radius of the circle in pixels</param>
         /// <param name="filled">ignored</param>
-        public void Circle(int radius, bool filled) 
+        public void Circle(int radius, bool filled)
         {
 
             Debug.WriteLine($"Circle called - Radius: {radius}, (outline)"); // debug output
 
-            var rect = new Rectangle (Xpos, Ypos, radius *2, radius *2);
+            // FIX APPLIED HERE: Subtracting the radius from Xpos and Ypos forces the 
+            // circle to be drawn perfectly around the center point, matching the professor's!
+            var rect = new Rectangle(Xpos - radius, Ypos - radius, radius * 2, radius * 2);
             g.DrawEllipse(pen, rect);
 
         }
@@ -144,7 +146,7 @@ namespace BariduleBOOSEapp
         /// </summary>
         public void Clear()
         {
-            g.Clear(Color.White); 
+            g.Clear(Color.White);
         }
 
         /// <summary>
@@ -167,7 +169,7 @@ namespace BariduleBOOSEapp
         /// <returns></returns>
         public object getBitmap()
         {
-            return CanvasBitmap; 
+            return CanvasBitmap;
         }
 
         /// <summary>
@@ -175,20 +177,20 @@ namespace BariduleBOOSEapp
         /// </summary>
         /// <param name="x">New X pixels</param>
         /// <param name="y">New Y pixels</param>
-        public void MoveTo(int x, int y) 
+        public void MoveTo(int x, int y)
 
         {
-            Debug.WriteLine($"MoveTo called - New position: ({x}, {y})"); 
+            Debug.WriteLine($"MoveTo called - New position: ({x}, {y})");
 
             Xpos = x;
             Ypos = y;
-                      
+
         }
 
         /// <summary>
         /// resets the pen position to (0,0)
         /// </summary>
-        public void Reset() 
+        public void Reset()
         {
             Xpos = 0;
             Ypos = 0;
@@ -202,17 +204,17 @@ namespace BariduleBOOSEapp
         /// <param name="height">New bitmap height in pixels</param>
         public void Set(int width, int height)
         {
-           Debug.WriteLine($"Set called - New size: ({width}, {height})");
+            Debug.WriteLine($"Set called - New size: ({width}, {height})");
 
             g.Dispose();
-          CanvasBitmap.Dispose();
+            CanvasBitmap.Dispose();
 
-            
-            CanvasBitmap = new Bitmap(width, height); 
-            g = Graphics.FromImage(CanvasBitmap); 
+
+            CanvasBitmap = new Bitmap(width, height);
+            g = Graphics.FromImage(CanvasBitmap);
             g.Clear(Color.White);
 
-            
+
             Reset();
         }
 
@@ -252,7 +254,7 @@ namespace BariduleBOOSEapp
         /// overloaded circle method without filled parameter
         /// </summary>
         /// <param name="radius">radius of the circle in pixels</param>
-       public void Circle(int radius)
+        public void Circle(int radius)
         {
             Circle(radius, false);
         }
@@ -261,13 +263,13 @@ namespace BariduleBOOSEapp
         /// // This method writes text onto the canvas at the current pen position using the current pen colour
         /// </summary>
         /// <param name="text">The text to write</param>
-        public void WriteText(string text) 
+        public void WriteText(string text)
         {
-            Debug.WriteLine($"WriteText called - Text: {text}"); 
+            Debug.WriteLine($"WriteText called - Text: {text}");
 
-            using (Font font = new Font("Arial", 12)) 
+            using (Font font = new Font("Arial", 12))
             {
-                using (SolidBrush brush = new SolidBrush(pen.Color)) 
+                using (SolidBrush brush = new SolidBrush(pen.Color))
                 {
                     g.DrawString(text, font, brush, Xpos, Ypos);
                 }
@@ -279,13 +281,12 @@ namespace BariduleBOOSEapp
         /// </summary>
         public void ClearCanvas()
         {
-            Debug.WriteLine("ClearCanvas called"); 
+            Debug.WriteLine("ClearCanvas called");
 
-            g.Clear(Color.White); 
+            g.Clear(Color.White);
 
-            Xpos = 0; 
-            Ypos = 0; 
+            Xpos = 0;
+            Ypos = 0;
         }
     }
 }
- 
