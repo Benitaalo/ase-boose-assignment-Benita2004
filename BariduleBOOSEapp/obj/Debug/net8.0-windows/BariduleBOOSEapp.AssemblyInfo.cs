@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("BariduleBOOSEapp")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4c73c363582792aaed8cdf0277fbee0d7a5845d5")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e3bfb38eaae357510c1d954275203c39790428e7")]
 [assembly: System.Reflection.AssemblyProductAttribute("BariduleBOOSEapp")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BariduleBOOSEapp")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

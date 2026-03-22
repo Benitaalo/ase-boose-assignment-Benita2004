@@ -41,7 +41,6 @@ namespace BariduleBOOSEapp
             CanvasBitmap = new Bitmap(xsize, ysize);
             g = Graphics.FromImage(CanvasBitmap);
 
-
             Xpos = 0;
             Ypos = 0;
             pen = new Pen(Color.Purple, 2);
@@ -85,60 +84,89 @@ namespace BariduleBOOSEapp
                     throw new ArgumentException("PenColour must be an array of three integers representing RGB values.");
                 }
             }
-
         }
 
         /// <summary>
-        /// This method draws a circle that accepts radius(filled is required by ICanvas but ignored(outline only)
+        /// This method draws a circle that accepts radius. 
         /// </summary>
         /// <param name="radius">radius of the circle in pixels</param>
-        /// <param name="filled">ignored</param>
+        /// <param name="filled">whether the circle should be filled</param>
         public void Circle(int radius, bool filled)
         {
-
-            Debug.WriteLine($"Circle called - Radius: {radius}, (outline)"); // debug output
+            Debug.WriteLine($"Circle called - Radius: {radius}, Filled: {filled}");
 
             // FIX APPLIED HERE: Subtracting the radius from Xpos and Ypos forces the 
             // circle to be drawn perfectly around the center point, matching the professor's!
-            var rect = new Rectangle(Xpos - radius, Ypos - radius, radius * 2, radius * 2);
-            g.DrawEllipse(pen, rect);
+            int startX = Xpos - radius;
+            int startY = Ypos - radius;
 
+            if (filled)
+            {
+                using (SolidBrush brush = new SolidBrush(pen.Color))
+                {
+                    g.FillEllipse(brush, startX, startY, radius * 2, radius * 2);
+                }
+            }
+            else
+            {
+                var rect = new Rectangle(startX, startY, radius * 2, radius * 2);
+                g.DrawEllipse(pen, rect);
+            }
         }
 
         /// <summary>
-        /// This method draw a rectangle that accepts width and height(filled required by Icanvas but is ignored(outline only)
+        /// This method draw a rectangle that accepts width and height.
         /// </summary>
         /// <param name="width">width of the the rectangle in pixels</param>
         /// <param name="height">height of the rectangle in pixels</param>
-        /// <param name="filled">ignored</param>
+        /// <param name="filled">whether the rectangle should be filled</param>
         public void Rect(int width, int height, bool filled)
         {
             Debug.WriteLine($"Rect called - Width: {width}, Height: {height}, Filled: {filled}");
 
             var rect = new Rectangle(Xpos, Ypos, width, height);
 
-
-            g.DrawRectangle(pen, rect);
+            if (filled)
+            {
+                using (SolidBrush brush = new SolidBrush(pen.Color))
+                {
+                    g.FillRectangle(brush, rect);
+                }
+            }
+            else
+            {
+                g.DrawRectangle(pen, rect);
+            }
         }
 
         /// <summary>
-        /// This method draws a triangle that accepts width, height (filled is required by Icanvas but ignored(outline only)
+        /// This method draws a triangle that accepts width, height.
         /// </summary>
         /// <param name="width">width of the triangle in pixels</param>
         /// <param name="height">height of the triangle in pixels</param>
-        /// <param name="filled">ignored</param>
+        /// <param name="filled">whether the triangle should be filled</param>
         public void Tri(int width, int height, bool filled)
         {
-            Debug.WriteLine($"Tri called - Width: {width}, Height: {height}, (outline)"); // debug output
+            Debug.WriteLine($"Tri called - Width: {width}, Height: {height}, Filled: {filled}");
 
             Point[] points =
-                { new Point(Xpos, Ypos + height), // bottom-left point
-                  new Point(Xpos + (width / 2), Ypos),// top point
-                  new Point(Xpos + width, Ypos + height)// bottom-right point
-                };
+            {
+                new Point(Xpos, Ypos + height), // bottom-left point
+                new Point(Xpos + (width / 2), Ypos), // top point
+                new Point(Xpos + width, Ypos + height) // bottom-right point
+            };
 
-
-            g.DrawPolygon(pen, points);
+            if (filled)
+            {
+                using (SolidBrush brush = new SolidBrush(pen.Color))
+                {
+                    g.FillPolygon(brush, points);
+                }
+            }
+            else
+            {
+                g.DrawPolygon(pen, points);
+            }
         }
 
         /// <summary>
@@ -178,13 +206,11 @@ namespace BariduleBOOSEapp
         /// <param name="x">New X pixels</param>
         /// <param name="y">New Y pixels</param>
         public void MoveTo(int x, int y)
-
         {
             Debug.WriteLine($"MoveTo called - New position: ({x}, {y})");
 
             Xpos = x;
             Ypos = y;
-
         }
 
         /// <summary>
@@ -194,7 +220,6 @@ namespace BariduleBOOSEapp
         {
             Xpos = 0;
             Ypos = 0;
-
         }
 
         /// <summary>
@@ -209,11 +234,9 @@ namespace BariduleBOOSEapp
             g.Dispose();
             CanvasBitmap.Dispose();
 
-
             CanvasBitmap = new Bitmap(width, height);
             g = Graphics.FromImage(CanvasBitmap);
             g.Clear(Color.White);
-
 
             Reset();
         }
@@ -228,7 +251,6 @@ namespace BariduleBOOSEapp
         {
             Pen.Color = Color.FromArgb(red, green, blue);
         }
-
 
         /// <summary>
         /// overloaded triangle method without filled parameter

@@ -87,26 +87,26 @@
         </member>
         <member name="M:BariduleBOOSEapp.BenitaAppCanvas.Circle(System.Int32,System.Boolean)">
             <summary>
-            This method draws a circle that accepts radius(filled is required by ICanvas but ignored(outline only)
+            This method draws a circle that accepts radius. 
             </summary>
             <param name="radius">radius of the circle in pixels</param>
-            <param name="filled">ignored</param>
+            <param name="filled">whether the circle should be filled</param>
         </member>
         <member name="M:BariduleBOOSEapp.BenitaAppCanvas.Rect(System.Int32,System.Int32,System.Boolean)">
             <summary>
-            This method draw a rectangle that accepts width and height(filled required by Icanvas but is ignored(outline only)
+            This method draw a rectangle that accepts width and height.
             </summary>
             <param name="width">width of the the rectangle in pixels</param>
             <param name="height">height of the rectangle in pixels</param>
-            <param name="filled">ignored</param>
+            <param name="filled">whether the rectangle should be filled</param>
         </member>
         <member name="M:BariduleBOOSEapp.BenitaAppCanvas.Tri(System.Int32,System.Int32,System.Boolean)">
             <summary>
-            This method draws a triangle that accepts width, height (filled is required by Icanvas but ignored(outline only)
+            This method draws a triangle that accepts width, height.
             </summary>
             <param name="width">width of the triangle in pixels</param>
             <param name="height">height of the triangle in pixels</param>
-            <param name="filled">ignored</param>
+            <param name="filled">whether the triangle should be filled</param>
         </member>
         <member name="M:BariduleBOOSEapp.BenitaAppCanvas.Clear">
             <summary>
