@@ -4,21 +4,29 @@ using System.Diagnostics;
 
 namespace BariduleBOOSEapp
 {
-    public class ElseUnrestricted : Command
+    /// <summary>
+    /// Marks the ELSE branch. When reached naturally (condition was true),
+    /// jumps past the matching endif to skip the else body.
+    /// </summary>
+    public class ElseUnrestricted : Command, IAppCommand
     {
         public override void CheckParameters(string[] parameterList) { }
-
         public override void Compile() { }
 
         public override void Execute()
         {
-            if (this.Program is AppStoredProgram appProg)
-            {
-                Debug.WriteLine($"[ELSE-DEBUG] Hit an Else block naturally. Need to skip it. Starting scan from index {appProg.Counter}...");
-                int targetIndex = FindEndIf(appProg.Counter, appProg.Commands);
-                Debug.WriteLine($"[ELSE-DEBUG] Decided to jump to index {targetIndex}.");
-                appProg.Counter = targetIndex;
-            }
+            // IMPORTANT: use this.Program directly — it is always the exact
+            // StoredProgram instance whose Run() loop is executing.
+            // GetFor() may return a different instance causing counter mismatches.
+            AppStoredProgram appProg = this.Program as AppStoredProgram
+                                   ?? AppStoredProgram.GetFor(this);
+            if (appProg == null)
+                throw new CommandException("ElseUnrestricted requires AppStoredProgram.");
+
+            Debug.WriteLine($"[ELSE-DEBUG] Hit Else. Counter={appProg.Counter}. Scanning for EndIf...");
+            int targetIndex = FindEndIf(appProg.Counter, appProg.Commands);
+            Debug.WriteLine($"[ELSE-DEBUG] Jumping Counter to {targetIndex}.");
+            appProg.Counter = targetIndex;
         }
 
         private int FindEndIf(int startIndex, IReadOnlyList<ICommand> commands)
@@ -32,26 +40,17 @@ namespace BariduleBOOSEapp
                 bool isIf = cmd is BOOSE.If || (typeName.Contains("if") && !typeName.Contains("endif"));
                 bool isEnd = cmd is BOOSE.End || typeName.Contains("endif") || typeName == "end";
 
-                Debug.WriteLine($"  [SCAN Index {i}] Saw Command: '{cmd.GetType().Name}'. isIf:{isIf}, isEnd:{isEnd}");
-
-                if (isIf)
-                {
-                    depth++;
-                    Debug.WriteLine($"    -> Nested If found. Depth increased to {depth}");
-                }
+                if (isIf) depth++;
                 else if (isEnd)
                 {
                     depth--;
-                    Debug.WriteLine($"    -> EndIf found. Depth decreased to {depth}");
                     if (depth == 0)
                     {
-                        Debug.WriteLine($"    -> Depth is 0! Returning matching EndIf at index {i + 1}");
+                        Debug.WriteLine($"    -> EndIf at {i}, jumping to {i + 1}");
                         return i + 1;
                     }
                 }
             }
-
-            Debug.WriteLine($"[ELSE-DEBUG] WARNING: Reached end of program without finding a match! Returning {commands.Count}");
             return commands.Count;
         }
     }

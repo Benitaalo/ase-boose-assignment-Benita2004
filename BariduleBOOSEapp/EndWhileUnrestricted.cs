@@ -18,12 +18,13 @@ namespace BariduleBOOSEapp
         /// <summary>Nothing to compile.</summary>
         public override void Compile() { }
 
-        /// <summary>
-        /// Jumps the program counter back to the matching while command.
-        /// </summary>
+        /// <summary>Jumps the program counter back to the matching while command.</summary>
         public override void Execute()
         {
-            var prog = AppStoredProgram.GetFor(this); if (prog == null)
+            // Try both lookup methods — GetFor works for app, Program fallback works for tests
+            AppStoredProgram prog = AppStoredProgram.GetFor(this)
+                                 ?? this.Program as AppStoredProgram;
+            if (prog == null)
                 throw new CommandException("EndWhileUnrestricted requires AppStoredProgram.");
 
             if (_whileIndex < 0)
@@ -37,17 +38,14 @@ namespace BariduleBOOSEapp
             prog.Counter = _whileIndex;
         }
 
-        /// <summary>
-        /// Scans backward to find the opening while for this endwhile.
-        /// Handles nested loops by tracking depth.
-        /// </summary>
+        /// <summary>Scans backward to find the opening while. Handles nesting via depth.</summary>
         private static int FindMatchingWhile(int startIndex, IReadOnlyList<ICommand> commands)
         {
             int depth = 1;
             for (int i = startIndex; i >= 0; i--)
             {
                 if (commands[i] is EndWhileUnrestricted) depth++;
-                if (commands[i] is WhileUnrestricted)    { depth--; if (depth == 0) return i; }
+                if (commands[i] is WhileUnrestricted) { depth--; if (depth == 0) return i; }
             }
             throw new CommandException("No matching 'while' found for 'endwhile'.");
         }

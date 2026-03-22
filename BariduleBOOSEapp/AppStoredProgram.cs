@@ -296,28 +296,22 @@ namespace BariduleBOOSEapp
 
         // ── Build & Execution Logic ──────────────────────────────────────────
 
+        // CRITICAL FIX: Must be 'override', not 'new'! This forces BOOSE to use our memory.
+        // And it MUST return an int to match the StoredProgram signature.
         public override int Add(Command command)
         {
             if (command == null) throw new ArgumentNullException(nameof(command));
+
+            Debug.WriteLine($"[STORE-DEBUG] Intercepted Add for: {command.GetType().Name}");
             ProgramLookup[command] = this;
 
-            // This is the magic! The base library throws "Program exceeds restricted size" 
-            // after 10 commands. We let it try, catch the crash, and completely ignore it!
-            try { base.Add(command); } catch { }
+            try { base.Add(command); }
+            catch { Debug.WriteLine($"[STORE-DEBUG] Base BOOSE rejected {command.GetType().Name}! But we saved it anyway."); }
 
             _commands.Add(command);
+            Debug.WriteLine($"[STORE-DEBUG] Successfully added. Total commands in memory: {_commands.Count}");
 
-            // Return the index of the newly added command
-            return _commands.Count - 1;
-        }
-
-        // Keep this version in case we manually wire up commands elsewhere in the app
-        public void Add(ICommand command)
-        {
-            if (command is Command c) { Add(c); return; }
-            if (command == null) throw new ArgumentNullException(nameof(command));
-            ProgramLookup[command] = this;
-            _commands.Add(command);
+            return _commands.Count - 1; // Return the index of the newly added command
         }
 
         public static AppStoredProgram GetFor(ICommand command)
@@ -329,10 +323,14 @@ namespace BariduleBOOSEapp
 
         public override void Run()
         {
-            var fromBase = LoadCommandsFromBase();
-            if (fromBase.Count > 0)
+            Debug.WriteLine($"\n[STORE-DEBUG] --- RUN CALLED ---");
+            Debug.WriteLine($"[STORE-DEBUG] Custom memory has {_commands.Count} commands ready.");
+
+            // CRITICAL FIX: NEVER clear _commands here! BOOSE base deleted our 'End' commands!
+            if (_commands.Count == 0)
             {
-                _commands.Clear();
+                Debug.WriteLine("[STORE-DEBUG] Custom memory empty! Attempting rescue from base...");
+                var fromBase = LoadCommandsFromBase();
                 foreach (var cmd in fromBase) { ProgramLookup[cmd] = this; _commands.Add(cmd); }
             }
 
@@ -340,12 +338,17 @@ namespace BariduleBOOSEapp
                 throw new StoredProgramException("No commands found. Please ensure you clicked 'Run' after entering code.");
 
             Counter = 0;
+            Debug.WriteLine($"[STORE-DEBUG] Starting execution loop...");
+
             while (Counter < _commands.Count)
             {
                 int idx = Counter;
                 Counter++;
+                Debug.WriteLine($"[STORE-DEBUG] Executing index {idx}: {_commands[idx].GetType().Name}");
                 _commands[idx].Execute();
             }
+
+            Debug.WriteLine($"[STORE-DEBUG] --- EXECUTION FINISHED ---\n");
         }
 
         private List<ICommand> LoadCommandsFromBase()

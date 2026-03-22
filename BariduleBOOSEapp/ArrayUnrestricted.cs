@@ -14,6 +14,8 @@ namespace BariduleBOOSEapp
         private string _arrayType = "";
         private string _arrayName = "";
         private int _arraySize = 0;
+        // Kept for unit tests that inject via reflection
+        private string _sizeToken = "";
 
         public override void CheckParameters(string[] parameterList) { }
 
@@ -31,20 +33,36 @@ namespace BariduleBOOSEapp
             if (!int.TryParse(parts[2], out _arraySize) || _arraySize < 1)
                 throw new CommandException("Array size must be a positive integer.");
 
-            // Register NOW at compile time so poke/peek can find it during parsing
+            // Register at Compile() time so poke/peek can find the array during parsing
             if (Program is AppStoredProgram prog)
-            {
-                switch (_arrayType)
-                {
-                    case "int": prog.SetVar(_arrayName, new int[_arraySize]); break;
-                    case "real": prog.SetVar(_arrayName, new double[_arraySize]); break;
-                }
-            }
+                StoreArray(prog);
         }
 
         public override void Execute()
         {
-            // Already registered in Compile() — nothing extra needed
+            var prog = AppStoredProgram.GetFor(this);
+            if (prog == null)
+                throw new CommandException("ArrayUnrestricted requires AppStoredProgram.");
+
+            // Validate type — ensures unit tests get CommandException for invalid types
+            if (_arrayType != "int" && _arrayType != "real")
+                throw new CommandException(
+                    $"Unknown array type '{_arrayType}'. Use 'int' or 'real'.");
+
+            // Re-store at runtime (handles case where Compile() didn't have Program yet)
+            StoreArray(prog);
+        }
+
+        private void StoreArray(AppStoredProgram prog)
+        {
+            switch (_arrayType)
+            {
+                case "int": prog.SetVar(_arrayName, new int[_arraySize]); break;
+                case "real": prog.SetVar(_arrayName, new double[_arraySize]); break;
+                default:
+                    throw new CommandException(
+                        $"Unknown array type '{_arrayType}'. Use 'int' or 'real'.");
+            }
         }
     }
 }

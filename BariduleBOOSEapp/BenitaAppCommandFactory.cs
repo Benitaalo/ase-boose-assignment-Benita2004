@@ -5,12 +5,7 @@ namespace BariduleBOOSEapp
 {
     /// <summary>
     /// Custom command factory for the Baridule BOOSE application.
-    /// Implements the Factory Design Pattern — the sole responsibility of this
-    /// class is to decide which concrete command object to create for a given keyword.
-    ///
-    /// All application-specific commands are registered here.
-    /// If a keyword is not recognised it falls through to the BOOSE base factory
-    /// so built-in BOOSE commands (drawto, etc.) still work.
+    /// Implements the Factory Design Pattern to route keywords to unrestricted command classes.
     /// </summary>
     public class BenitaAppCommandFactory : CommandFactory
     {
@@ -19,7 +14,6 @@ namespace BariduleBOOSEapp
         /// </summary>
         /// <param name="commandType">Keyword from the BOOSE script (case-insensitive).</param>
         /// <returns>A new command object ready for Compile() and Execute().</returns>
-        /// <exception cref="ArgumentNullException">Thrown when commandType is null.</exception>
         public override ICommand MakeCommand(string commandType)
         {
             if (commandType == null) throw new ArgumentNullException(nameof(commandType));
@@ -35,33 +29,36 @@ namespace BariduleBOOSEapp
             if (commandType == "tri") return new Triunrestricted();
 
             // ── Colour ───────────────────────────────────────────────────────────
-            if (commandType == "pen") return new SetPenColourCommand();
-            if (commandType == "setcolour") return new SetPenColourCommand();
+            if (commandType == "pen" || commandType == "setcolour") return new SetPenColourCommand();
 
             // ── Text ─────────────────────────────────────────────────────────────
             if (commandType == "write") return new WriteTextCommand();
 
-            // ── Variables ────────────────────────────────────────────────────────
+            // ── Variables & Arrays ───────────────────────────────────────────────
             if (commandType == "int") return new IntUnrestricted();
             if (commandType == "real") return new RealUnrestricted();
-            if (commandType == "bool") return new BoolUnrestricted();
+            if (commandType == "bool" || commandType == "boolean") return new BoolUnrestricted();
             if (commandType == "array") return new ArrayUnrestricted();
             if (commandType == "poke") return new PokeCommand();
             if (commandType == "peek") return new PeekCommand();
-            if (commandType == "bool" || commandType == "boolean") return new BoolUnrestricted();
 
-            // ── Control flow — while ──────────────────────────────────────────────
-            if (commandType == "while") return new WhileUnrestricted();
-            if (commandType == "endwhile") return new EndWhileUnrestricted();
-
-            // ── Control flow — for ────────────────────────────────────────────────
-            if (commandType == "for") return new ForUnrestricted();
-            if (commandType == "endfor") return new EndForUnrestricted();
-
-            // ── Control flow — if / else ──────────────────────────────────────────
+            // ── Control Flow — If ─────────────────────────────────────────────────
             if (commandType == "if") return new IfUnrestricted();
             if (commandType == "else") return new ElseUnrestricted();
             if (commandType == "endif") return new EndIfUnrestricted();
+
+            // ── Control Flow — While ──────────────────────────────────────────────
+            if (commandType == "while") return new WhileUnrestricted();
+            if (commandType == "endwhile") return new EndWhileUnrestricted();
+
+            // ── Control Flow — For ────────────────────────────────────────────────
+            if (commandType == "for") return new ForUnrestricted();
+            if (commandType == "endfor") return new EndForUnrestricted();
+
+            // ── Generic 'end' — routes to correct end class based on context ──────
+            // The AppParser normalises "end if" → "endif", "end for" → "endfor" etc.
+            // Plain "end" on its own is treated as endfor (most common bare end usage).
+            if (commandType == "end") return new EndForUnrestricted();
 
             // ── Methods ───────────────────────────────────────────────────────────
             if (commandType == "method") return new MethodCommand();

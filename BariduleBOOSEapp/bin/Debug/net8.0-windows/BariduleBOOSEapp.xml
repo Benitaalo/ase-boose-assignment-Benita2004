@@ -185,15 +185,10 @@
             </summary>
         </member>
         <member name="T:BariduleBOOSEapp.BenitaAppCommandFactory">
-             <summary>
-             Custom command factory for the Baridule BOOSE application.
-             Implements the Factory Design Pattern — the sole responsibility of this
-             class is to decide which concrete command object to create for a given keyword.
-            
-             All application-specific commands are registered here.
-             If a keyword is not recognised it falls through to the BOOSE base factory
-             so built-in BOOSE commands (drawto, etc.) still work.
-             </summary>
+            <summary>
+            Custom command factory for the Baridule BOOSE application.
+            Implements the Factory Design Pattern to route keywords to unrestricted command classes.
+            </summary>
         </member>
         <member name="M:BariduleBOOSEapp.BenitaAppCommandFactory.MakeCommand(System.String)">
             <summary>
@@ -201,7 +196,6 @@
             </summary>
             <param name="commandType">Keyword from the BOOSE script (case-insensitive).</param>
             <returns>A new command object ready for Compile() and Execute().</returns>
-            <exception cref="T:System.ArgumentNullException">Thrown when commandType is null.</exception>
         </member>
         <member name="T:BariduleBOOSEapp.BoolUnrestricted">
             <summary>
@@ -210,10 +204,17 @@
             </summary>
         </member>
         <member name="T:BariduleBOOSEapp.Circleunrestricted">
-            <summary>
-            Draws a circle at the current pen position.
-            Syntax:  circle radius
-            </summary>
+             <summary>
+             Draws a circle at the current pen position.
+             Radius can be a literal, variable name, or expression.
+            
+             Syntax:  circle radius
+            
+             Examples:
+               circle 50
+               circle r
+               circle count * 10
+             </summary>
         </member>
         <member name="T:BariduleBOOSEapp.ClearCanvasCommand">
              <summary>
@@ -282,27 +283,17 @@
         <member name="P:BariduleBOOSEapp.CommandHistory.CanRedo">
             <summary>True when there is at least one command that can be redone.</summary>
         </member>
+        <member name="T:BariduleBOOSEapp.ElseUnrestricted">
+            <summary>
+            Marks the ELSE branch. When reached naturally (condition was true),
+            jumps past the matching endif to skip the else body.
+            </summary>
+        </member>
         <member name="T:BariduleBOOSEapp.EndForUnrestricted">
             <summary>
-            Marks the end of a FOR loop block.
-            Increments the loop variable by the step value, then jumps
-            the program counter back to the matching ForUnrestricted so
-            its condition is re-evaluated.
+            Marks the end of a FOR loop. Increments (or decrements) the loop variable
+            by the step value, then jumps back to the matching for.
             </summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.EndForUnrestricted.CheckParameters(System.String[])">
-            <summary>No parameters required.</summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.EndForUnrestricted.Compile">
-            <summary>Nothing to compile.</summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.EndForUnrestricted.Execute">
-            <summary>
-            Increments the loop variable then jumps back to the matching for.
-            </summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.EndForUnrestricted.FindMatchingFor(System.Int32,System.Collections.Generic.IReadOnlyList{BOOSE.ICommand})">
-            <summary>Scans backward to find the opening for for this endfor.</summary>
         </member>
         <member name="T:BariduleBOOSEapp.EndIfUnrestricted">
             <summary>
@@ -359,15 +350,10 @@
             <summary>Nothing to compile.</summary>
         </member>
         <member name="M:BariduleBOOSEapp.EndWhileUnrestricted.Execute">
-            <summary>
-            Jumps the program counter back to the matching while command.
-            </summary>
+            <summary>Jumps the program counter back to the matching while command.</summary>
         </member>
         <member name="M:BariduleBOOSEapp.EndWhileUnrestricted.FindMatchingWhile(System.Int32,System.Collections.Generic.IReadOnlyList{BOOSE.ICommand})">
-            <summary>
-            Scans backward to find the opening while for this endwhile.
-            Handles nested loops by tracking depth.
-            </summary>
+            <summary>Scans backward to find the opening while. Handles nesting via depth.</summary>
         </member>
         <member name="T:BariduleBOOSEapp.Form1">
              <summary>
@@ -454,15 +440,17 @@
             </summary>
         </member>
         <member name="T:BariduleBOOSEapp.ForUnrestricted">
-            <summary>
-            Implements an unrestricted FOR loop for BOOSE scripts.
-            Syntax:
-              for varName = start to end
-              for varName = start to end step stepValue
-            </summary>
-        </member>
-        <member name="M:BariduleBOOSEapp.ForUnrestricted.Compile">
-            <summary>Parses: varName = startVal to endVal [step stepVal]</summary>
+             <summary>
+             Implements an unrestricted FOR loop supporting positive AND negative steps.
+            
+             Syntax:
+               for varName = start to end
+               for varName = start to end step stepValue
+            
+             Examples:
+               for count = 1 to 20 step 2     (counts up)
+               for count = 20 to 1 step -2    (counts down)
+             </summary>
         </member>
         <member name="T:BariduleBOOSEapp.IAppCommand">
             <summary>
@@ -503,6 +491,12 @@
         </member>
         <member name="M:BariduleBOOSEapp.IExecutionContext.PopCallStack">
             <summary>Pops and returns the top return address from the call stack.</summary>
+        </member>
+        <member name="T:BariduleBOOSEapp.IfUnrestricted">
+            <summary>
+            Implements an IF conditional block for BOOSE scripts.
+            Supports if/endif and if/else/endif syntax.
+            </summary>
         </member>
         <member name="T:BariduleBOOSEapp.IntUnrestricted">
              <summary>
@@ -629,10 +623,17 @@
              </summary>
         </member>
         <member name="T:BariduleBOOSEapp.Rectunrestricted">
-            <summary>
-            Draws a rectangle at the current pen position.
-            Syntax:  rect width height
-            </summary>
+             <summary>
+             Draws a rectangle at the current pen position.
+             Width and height can be literals, variables, or expressions.
+            
+             Syntax:  rect width height
+            
+             Examples:
+               rect 100 50
+               rect w h
+               rect count * 10 50
+             </summary>
         </member>
         <member name="T:BariduleBOOSEapp.SetPenColourCommand">
             <summary>

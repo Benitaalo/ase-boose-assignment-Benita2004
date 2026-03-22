@@ -6,7 +6,7 @@ for count = 1 to 20 step 2
 end for
 pen 0,255,0
 moveto 150,150
-for count = 20 to 1 step -2git config --global user.name "Benita2004"
+for count = 20 to 1 step -2
 	circle count * 10
 end for
 pen 0,0,255
