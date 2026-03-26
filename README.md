@@ -60,7 +60,7 @@ Read the hand in instructions on myBeckett carefully to ensure you are submittin
 	If else	
 #### 7 Replaced Methods (2) \*-DONE
 
-#### 8 Additional (web version, text-based version, extension to BOOSE itself, etc, discuss with your tutor) (2) DONE
+#### 8 Additional (web version, text-based version, extension to BOOSE itself, etc, discuss with your tutor) (2) 
 \* You must rewrite the functionality and not try and "hack the system". I've tried to make it so you can't but who knows, either way, you've been told.
 ### [You MUST fill in this form whilst recording your YouTube Video AND submit it to myBeckett](https://forms.gle/j3eMcVbbjQ3sFrXw7)
 
